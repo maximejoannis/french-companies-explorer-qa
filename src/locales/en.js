@@ -245,6 +245,7 @@ export const en = {
     "detail.estActive": "Active",
     "detail.estClosed": "Closed",
     "detail.estNone": "No establishment for this filter.",
+    "detail.estUnavailable": "The API does not provide the list of establishments for this page. See the Annuaire des Entreprises for the full list.",
     "detail.estSummary": "{shown} establishment(s) loaded · {open} open out of {total} in total",
     "detail.headOffice": "Head office",
 

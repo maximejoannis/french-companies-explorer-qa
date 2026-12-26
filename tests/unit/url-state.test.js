@@ -85,6 +85,11 @@ describe("stateToParams", () => {
         expect(sanitizeNearby(null)).toEqual(nearbyDefaults());
         expect(sanitizeNearby({ radius: "abc", naf: 3 }).radius).toBe(5);
         expect(sanitizeNearby({ radius: 0 }).radius).toBe(1);
+        for (const radius of [null, undefined, ""]) expect(sanitizeNearby({ radius }).radius).toBe(5);
+    });
+    it("regression: #32 relit un rayon par défaut omis de l'URL", () => {
+        const nearby = { ...nearbyDefaults(), lat: 48.86, lon: 2.35 };
+        expect(paramsToState(stateToParams({ view: "nearby", nearby })).nearby).toEqual(nearby);
     });
     it("conserve les paramètres du Labo QA", () => {
         const to = carryQaParams(new URLSearchParams("qa=1&qaScenario=429&q=x"), new URLSearchParams("view=about"));

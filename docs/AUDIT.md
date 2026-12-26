@@ -47,6 +47,14 @@ Gravité : 🟥 bloquante · 🟧 majeure · 🟨 mineure.
 | 29 | Cache hors ligne : nom et adresse de personnes physiques dans les réponses, dirigeant et position dans les adresses de requête | 🟧 | `minimizeRawCompany` (liste blanche), requêtes sensibles non mises en cache, navigation enregistrée sans paramètres, cache `fce-api-v2` | `infra.test.js`, `privacy.test.js` « #29 » |
 | 30 | CSV : nombres négatifs transformés en texte par la protection contre les formules | 🟨 | Les valeurs de type `number` ne sont plus préfixées | `csv-export.test.js` « #30 » |
 
+## Écarts trouvés pendant la rédaction des spécifications (corrigés en 2.1.2)
+
+| # | Anomalie | Gravité | Correction | Test |
+|---|---|---|---|---|
+| 32 | Rayon de proximité par défaut (5 km) relu comme 1 km | 🟧 | Un rayon absent vaut le rayon par défaut (`sanitizeNearby`) | `url-state.test.js`, `shell.test.js` « #32 » |
+| 33 | Établissements renvoyés par les données fictives mais jamais par l'API réelle pour un SIREN | 🟧 | Données fictives alignées, message explicatif sur la fiche | `qa-lab.test.js`, `views.test.js` « #33 » |
+| 34 | Filtres région, résultat net et prénom(s) ignorés par les données fictives | 🟨 | Filtres appliqués | `qa-lab.test.js` « #34 » |
+
 ## Anomalies trouvées pendant le développement de la v2 (corrigées avant livraison)
 
 - Le service worker rechargeait la page lors de sa **première** prise de contrôle (`clients.claim`), ce qui annulait la première navigation : rechargement désormais conditionné à l'acceptation explicite d'une mise à jour (`pwa.test.js`).

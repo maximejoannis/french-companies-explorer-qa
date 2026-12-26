@@ -251,6 +251,7 @@ export const fr = {
     "detail.estActive": "Actifs",
     "detail.estClosed": "Fermés",
     "detail.estNone": "Aucun établissement pour ce filtre.",
+    "detail.estUnavailable": "L’API ne fournit pas la liste des établissements pour cette fiche. Consulte l’Annuaire des Entreprises pour la liste complète.",
     "detail.estSummary": "{shown} établissement(s) chargé(s) · {open} ouvert(s) sur {total} au total",
     "detail.headOffice": "Siège",
 

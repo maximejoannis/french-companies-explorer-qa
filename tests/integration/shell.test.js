@@ -260,6 +260,17 @@ describe("autocomplétion", () => {
 });
 
 describe("à proximité (N-6)", () => {
+    it("regression: #32 conserve le rayon par défaut de 5 km au rechargement et dans un lien partagé", async () => {
+        app = mountApp({ path: "?view=nearby&lat=48.86&lon=2.35&place=Paris" });
+        await settle();
+        expect(app.calls.at(-1)).toContain("radius=5&");
+        expect(app.$("[data-testid=nearby-radius]").value).toBe("5");
+        const shared = app.win.location.search;
+        app.close();
+        app = mountApp({ path: shared });
+        await settle();
+        expect(app.calls.at(-1)).toContain("radius=5&");
+    });
     it("recherche autour d'une commune et trie par distance", async () => {
         app = mountApp({ path: "?view=nearby" });
         expect(app.text("#nearbyState")).toContain("Choisis une commune");

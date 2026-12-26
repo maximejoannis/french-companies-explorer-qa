@@ -6,7 +6,7 @@
  * `include` uniquement avec `minimal=true`, recherche SIREN/SIRET => filtres ignorés.
  */
 
-export const APP_VERSION = "2.1.1";
+export const APP_VERSION = "2.1.2";
 
 export const API = Object.freeze({
     search: "https://recherche-entreprises.api.gouv.fr/search",
