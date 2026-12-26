@@ -63,7 +63,8 @@ export function nearbyDefaults() {
  */
 export function sanitizeNearby(input) {
     const src = input && typeof input === "object" ? input : {};
-    const radius = Number(src.radius);
+    // Un rayon absent vaut le rayon par défaut, omis de l'URL (anomalie #32) : Number(null) et Number("") valent 0.
+    const radius = src.radius === null || src.radius === undefined || src.radius === "" ? NaN : Number(src.radius);
     const naf = typeof src.naf === "string" ? src.naf.trim().toUpperCase() : "";
     const section = typeof src.section === "string" ? src.section.trim().toUpperCase() : "";
     return {

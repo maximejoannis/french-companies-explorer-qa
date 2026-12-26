@@ -315,6 +315,9 @@ export const FIXTURE_COMMUNES = Object.freeze([
 /** @param {string} s */
 const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+/** Région INSEE de chaque département présent dans les données fictives. */
+const DEPARTMENT_TO_REGION = /** @type {Record<string, string>} */ ({ 13: "93", "2A": "94", 44: "52", 59: "32", 67: "44", 69: "84", 75: "11" });
+
 const CITY_CODE_TO_CP = Object.fromEntries(FIXTURE_COMMUNES.map(c => [c.code, c.codesPostaux]));
 
 /**
@@ -326,6 +329,7 @@ function matchesFilters(c, p) {
     if (p.get("etat_administratif") && c.etat_administratif !== p.get("etat_administratif")) return false;
     if (p.get("code_postal") && !String(p.get("code_postal")).split(",").includes(s.code_postal)) return false;
     if (p.get("code_commune") && !(CITY_CODE_TO_CP[String(p.get("code_commune"))] || []).includes(s.code_postal)) return false;
+    if (p.get("region") && DEPARTMENT_TO_REGION[s.departement] !== p.get("region")) return false;
     if (p.get("departement") && s.departement !== p.get("departement")) return false;
     if (p.get("categorie_entreprise") && c.categorie_entreprise !== p.get("categorie_entreprise")) return false;
     if (p.get("section_activite_principale") && c.section_activite_principale !== p.get("section_activite_principale")) return false;
@@ -333,16 +337,20 @@ function matchesFilters(c, p) {
     if (p.get("nature_juridique") && c.nature_juridique !== p.get("nature_juridique")) return false;
     if (p.get("tranche_effectif_salarie") && c.tranche_effectif_salarie !== p.get("tranche_effectif_salarie")) return false;
     for (const [key, value] of p) if (/^est_/.test(key) && value === "true" && !(c.complements && c.complements[key] === true)) return false;
-    const lastCa = c.finances
-        ? Object.values(c.finances)
-              .map((/** @type {any} */ f) => f.ca)
-              .pop()
-        : undefined;
+    /** @type {any} */
+    const lastYear = Object.values(c.finances || {}).pop();
+    const lastCa = lastYear?.ca;
+    const lastNet = lastYear?.resultat_net;
     if (p.get("ca_min") && !(typeof lastCa === "number" && lastCa >= Number(p.get("ca_min")))) return false;
     if (p.get("ca_max") && !(typeof lastCa === "number" && lastCa <= Number(p.get("ca_max")))) return false;
-    if (p.get("nom_personne")) {
-        const wanted = fold(String(p.get("nom_personne")));
-        if (!(c.dirigeants || []).some((/** @type {any} */ d) => fold(d.nom || d.denomination || "").includes(wanted))) return false;
+    if (p.get("resultat_net_min") && !(typeof lastNet === "number" && lastNet >= Number(p.get("resultat_net_min")))) return false;
+    if (p.get("resultat_net_max") && !(typeof lastNet === "number" && lastNet <= Number(p.get("resultat_net_max")))) return false;
+    if (p.get("nom_personne") || p.get("prenoms_personne")) {
+        // Nom et prénoms doivent désigner le même dirigeant.
+        const name = fold(p.get("nom_personne") || "");
+        const firstNames = fold(p.get("prenoms_personne") || "");
+        const matches = (/** @type {any} */ d) => fold(d.nom || d.denomination || "").includes(name) && fold(d.prenoms || "").includes(firstNames);
+        if (!(c.dirigeants || []).some(matches)) return false;
     }
     return true;
 }
@@ -405,9 +413,15 @@ export function respondWithFixtures(url) {
     const q = (p.get("q") || "").trim();
     if (!q) return { status: 400, body: { erreur: "Veuillez indiquer au moins un terme de recherche" } };
     let list;
-    if (/^\d{9}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.siren === q);
-    else if (/^\d{14}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.matching_etablissements.some((/** @type {any} */ e) => e.siret === q));
-    else {
+    // Comme l'API réelle (OpenAPI) : aucun établissement pour un SIREN, seul l'établissement demandé pour un SIRET (anomalie #33).
+    if (/^\d{9}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.siren === q).map(c => ({ ...c, matching_etablissements: [] }));
+    else if (/^\d{14}$/.test(q)) {
+        const isWanted = (/** @type {any} */ e) => e.siret === q;
+        list = FIXTURE_COMPANIES.filter(c => c.matching_etablissements.some(isWanted)).map(c => ({
+            ...c,
+            matching_etablissements: c.matching_etablissements.filter(isWanted)
+        }));
+    } else {
         const terms = fold(q).split(/\s+/).filter(Boolean);
         const everything = terms.length === 1 && terms[0] === "*";
         list = FIXTURE_COMPANIES.filter(c => everything || terms.every(t => fold(`${c.nom_complet} ${c.sigle || ""} ${c.siege.libelle_commune}`).includes(t)));

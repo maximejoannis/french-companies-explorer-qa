@@ -2,6 +2,13 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.1.2] — 2026-12-26
+
+### Corrigé
+- #32 — À proximité : un rayon de 5 km, omis de l'URL, devenait 1 km au rechargement ou dans un lien partagé.
+- #33 — Labo QA : les données fictives renvoyaient les établissements pour une recherche par SIREN, alors que l'API réelle n'en renvoie jamais. Elles sont alignées sur l'API, et la fiche explique désormais pourquoi la liste est vide.
+- #34 — Labo QA : les filtres région, résultat net et prénom(s) du dirigeant étaient ignorés par les données fictives.
+
 ## [2.1.1] — 2026-12-26
 
 ### Corrigé

@@ -10,8 +10,10 @@ afterEach(async () => {
 
 describe("fiche entreprise (N-1)", () => {
     it("affiche finances, dirigeants, labels, TVA et établissements filtrables (A/F, #23)", async () => {
-        app = mountApp({ path: "?view=detail&siren=900000001", clipboard: true });
+        // Depuis des résultats : une fiche ouverte par son SIREN ne reçoit aucun établissement (#33).
+        app = mountApp({ path: "?q=paris", clipboard: true });
         await settle();
+        app.click("[data-testid=company-card-900000001] [data-detail]");
         expect(app.text("#detailRoot h1")).toBe("BOULANGERIE DES TESTS");
         expect(app.$$("[data-testid=detail-finances-table] tbody tr")).toHaveLength(3);
         expect(app.$("[data-testid=detail-finances-chart]")).not.toBeNull();
@@ -31,6 +33,14 @@ describe("fiche entreprise (N-1)", () => {
         app.click("[data-testid=print-detail]");
         expect(app.win.__printed).toBe(true);
         expect(app.$(".official-link[href^='https://annuaire-entreprises']").getAttribute("rel")).toContain("noreferrer");
+    });
+
+    it("regression: #33 explique l'absence d'établissements d'une fiche ouverte par son SIREN", async () => {
+        app = mountApp({ path: "?view=detail&siren=900000001" });
+        await settle();
+        expect(app.$$("#establishmentList .establishment")).toHaveLength(0);
+        expect(app.text("[data-testid=establishments-unavailable]")).toMatch(/^L’API ne fournit pas la liste des établissements/);
+        expect(app.text("[data-testid=establishments-summary]")).toBe("0 établissement(s) chargé(s) · 2 ouvert(s) sur 3 au total");
     });
 
     it("pagine les établissements au-delà de 10", async () => {

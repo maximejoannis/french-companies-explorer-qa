@@ -1,5 +1,15 @@
 # Migration
 
+## 2.1.1 → 2.1.2
+
+| Changement | Impact pour les tests | Action recommandée |
+|---|---|---|
+| `fixtures` : une fiche ouverte par `?view=detail&siren=…` n'a plus d'établissement | Les tests sur les établissements échouent | Ouvrir la fiche depuis des résultats (`?q=paris`, puis « Voir la fiche ») |
+| `fixtures` : une recherche par SIRET ne renvoie que l'établissement demandé | Nombre d'établissements différent | Mettre à jour |
+| `fixtures` : région, résultat net et prénom(s) sont appliqués | Moins de résultats avec ces filtres | Mettre à jour les nombres attendus |
+| Nouveau `data-testid` : `establishments-unavailable` | Aucun | — |
+| URL de proximité sans `radius` : 5 km au lieu de 1 | Plus de résultats | Mettre à jour |
+
 ## 2.1.0 → 2.1.1
 
 | Changement | Impact pour les tests | Action recommandée |

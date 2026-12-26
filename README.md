@@ -6,8 +6,8 @@
 
 [![CI](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml)
 [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Ffrench-companies-explorer-qa%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/french-companies-explorer-qa/)
-[![Version](https://img.shields.io/badge/version-2.1.1-2563eb)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-424%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+[![Version](https://img.shields.io/badge/version-2.1.2-2563eb)](CHANGELOG.md)
+[![Tests](https://img.shields.io/badge/tests-439%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
 [![Couverture](https://img.shields.io/badge/couverture%20lignes-97%2C8%20%25-brightgreen)](#-qualité-et-tests)
 [![Anomalies v1](https://img.shields.io/badge/anomalies%20v1-27%20corrig%C3%A9es-brightgreen)](docs/AUDIT.md)
 [![npm audit](https://img.shields.io/badge/npm%20audit-0%20vuln%C3%A9rabilit%C3%A9-brightgreen)](#-qualité-et-tests)
@@ -69,7 +69,7 @@ French Companies Explorer interroge l'**API Recherche d'Entreprises** (data.gouv
 | **Automatisation E2E**        | Plus de 110 `data-testid` stables, un signal « prêt », un Labo QA qui simule erreurs, latence et hors-ligne |
 | **RGPD**                      | Inventaire, export et effacement des données locales, conservation réglable, minimisation, 28 scénarios     |
 
-La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 3 autres en 2.1.1, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 424 tests et une CI bloquante.
+La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 3 autres en 2.1.1 et 3 en 2.1.2, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 439 tests et une CI bloquante.
 
 > Les tests unitaires et d'intégration (Vitest) sont dans ce dépôt. Les tests E2E **Playwright** vivent dans un dépôt séparé qui cible cette application.
 
@@ -272,9 +272,9 @@ Même pour un projet personnel, la gestion des données personnelles est intégr
 
 | Indicateur                     | Seuil bloquant                 | Mesuré                           |
 | ------------------------------ | ------------------------------ | -------------------------------- |
-| Tests                          | tous verts                     | **424** (19 fichiers)            |
+| Tests                          | tous verts                     | **439** (19 fichiers)            |
 | Couverture des lignes          | ≥ 80 % (≥ 90 % sur `src/core`) | **97,8 %** (`src/core` : 99,6 %) |
-| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,3 %** (`src/core` : 98,1 %) |
+| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,4 %** (`src/core` : 98,1 %) |
 | Couverture des fonctions       | ≥ 80 % (≥ 90 % sur `src/core`) | **95,4 %** (`src/core` : 99,0 %) |
 | Couverture des instructions    | ≥ 80 % (≥ 90 % sur `src/core`) | **96,3 %** (`src/core` : 99,5 %) |
 | Lint, types, format            | 0 erreur                       | 0                                |

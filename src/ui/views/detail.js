@@ -89,7 +89,9 @@ export function createDetailView(ctx) {
                       e.isHeadOffice ? h("span", { class: "pill" }, t("detail.headOffice")) : null
                   )
               )
-            : [h("p", { class: "muted" }, t("detail.estNone"))];
+            : c.establishments.length
+              ? [h("p", { class: "muted" }, t("detail.estNone"))]
+              : [h("p", { class: "muted", "data-testid": "establishments-unavailable" }, t("detail.estUnavailable"))];
         const total = c.establishmentsCount;
         const summary = h(
             "p",

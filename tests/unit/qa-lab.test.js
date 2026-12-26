@@ -72,6 +72,30 @@ describe("transport instrumenté", () => {
     it("expose la liste des scénarios", () => expect(SCENARIOS).toContain("fixtures"));
 });
 
+describe("données fictives fidèles à l'API", () => {
+    const search = params => respondWithFixtures(`https://recherche-entreprises.api.gouv.fr/search?${params}`).body;
+    const sirens = params => search(params).results.map(r => r.siren);
+
+    it("regression: #33 ne renvoie aucun établissement pour un SIREN, et un seul pour un SIRET", () => {
+        expect(search("q=900000001").results[0]).toMatchObject({ nombre_etablissements: 3, matching_etablissements: [] });
+        expect(search("q=90000000100025").results[0].matching_etablissements.map(e => e.siret)).toEqual(["90000000100025"]);
+        expect(search("q=boulangerie").results[0].matching_etablissements).toHaveLength(3);
+    });
+    it.each([
+        ["region=11", ["900000001", "900000043", "900000050", "900000092"]],
+        ["region=84", ["900000019", "900000100"]],
+        ["region=94", ["900000068"]],
+        ["region=99", []],
+        ["resultat_net_min=1000000", ["900000019", "900000100"]],
+        ["resultat_net_max=0", ["900000001", "900000035"]],
+        ["resultat_net_min=0&resultat_net_max=50000", ["900000050"]],
+        ["prenoms_personne=alice", ["900000001"]],
+        ["prenoms_personne=zzz", []],
+        ["nom_personne=TESTEUR&prenoms_personne=Alice", ["900000001"]],
+        ["nom_personne=TESTEUR&prenoms_personne=Bruno", []]
+    ])("regression: #34 applique le filtre %s", (filter, expected) => expect(sirens(`q=*&${filter}`)).toEqual(expected));
+});
+
 describe("panneau", () => {
     it("monte une bannière visible et persiste les changements en session et dans l'URL", () => {
         window.history.replaceState({}, "", "/?qa=1");
