@@ -1,7 +1,16 @@
 // @ts-check
 import { CATEGORY_VALUES, FILTER_LABEL_KEYS, LEGAL_FORMS, LIMITS, SECTIONS, WORKFORCE } from "../../config.js";
 import { groupCount, limitBuckets } from "../../core/aggregate.js";
-import { countActiveFilters, criteriaDefaults, hasActiveFilters, sanitizeCriteria, searchIdentity, validateCriteria } from "../../core/criteria.js";
+import {
+    countActiveFilters,
+    criteriaDefaults,
+    hasActiveFilters,
+    hasPerson,
+    sanitizeCriteria,
+    searchIdentity,
+    validateCriteria,
+    withoutPerson
+} from "../../core/criteria.js";
 import { addHistoryEntry, upsertSavedSearch } from "../../core/history.js";
 import { applyRetention } from "../../core/privacy.js";
 import { detectQueryType, isIdentifierQuery } from "../../core/query.js";
@@ -441,7 +450,7 @@ export function createSearchView(ctx) {
 
     /** @param {SearchCriteria} c */
     function recordHistory(c) {
-        const history = addHistoryEntry(store.get().history, { ...c, at: ctx.clock.iso() }, LIMITS.historyMax);
+        const history = addHistoryEntry(store.get().history, { ...withoutPerson(c), at: ctx.clock.iso() }, LIMITS.historyMax);
         store.set({ history: applyRetention(history, ctx.clock.now(), store.get().prefs.retentionDays) });
         ctx.persist("history");
     }
@@ -522,13 +531,14 @@ export function createSearchView(ctx) {
         const c = readForm();
         const { list, updated } = upsertSavedSearch(
             store.get().saved,
-            { ...c, id: ctx.ids.next(), name: name.slice(0, LIMITS.savedNameMax), createdAt: ctx.clock.iso() },
+            { ...withoutPerson(c), id: ctx.ids.next(), name: name.slice(0, LIMITS.savedNameMax), createdAt: ctx.clock.iso() },
             LIMITS.savedMax
         );
         store.set({ saved: list });
         ctx.persist("saved");
         /** @type {HTMLDialogElement} */ ($("#saveSearchDialog")).close();
-        ctx.toast(ctx.t(updated ? "save.updated" : "save.done"));
+        const done = ctx.t(updated ? "save.updated" : "save.done");
+        ctx.toast(hasPerson(c) ? `${done} ${ctx.t("save.personOmitted")}` : done);
     }
 
     async function share() {

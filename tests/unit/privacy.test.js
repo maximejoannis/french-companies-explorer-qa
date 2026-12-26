@@ -57,6 +57,9 @@ describe("minimisation (RGPD art. 5.1.c)", () => {
         expect(snap.name).toBe("BOULANGERIE DES TESTS");
         expect(snap.minimized).toBe("");
     });
+    it("conserve le motif d'une entreprise déjà minimisée par le cache hors ligne", () => {
+        expect(minimizeSnapshot({ siren: "900000043", name: "", minimized: "ei" }, false).minimized).toBe("ei");
+    });
     it("survit à la validation de schéma", () => {
         expect(sanitizeSnapshot(minimizeSnapshot(toSnapshot(byId("900000043")), true))).toMatchObject({ minimized: "ei", diffusion: "O" });
         expect(sanitizeSnapshot({ siren: "356000000", minimized: "evil", diffusion: "X" })).toMatchObject({ minimized: "", diffusion: "" });

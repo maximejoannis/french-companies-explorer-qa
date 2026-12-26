@@ -2,9 +2,11 @@
 /**
  * Protection contre l'injection de formules (OWASP « CSV Injection ») :
  * toute cellule commençant par = + - @ tabulation ou retour chariot est préfixée d'une apostrophe.
+ * Un nombre (type number) ne peut pas porter de formule : il reste intact, même négatif (anomalie #30).
  * @param {unknown} value
  */
 export function neutralizeCsvFormula(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
     const text = String(value ?? "");
     return /^[\s]*[=+\-@]/.test(text) || /^[\t\r]/.test(text) ? `'${text}` : text;
 }

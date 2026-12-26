@@ -4,7 +4,7 @@
  * Le stockage est partagé par toutes les pages de l'origine *.github.io : tout est considéré non fiable.
  */
 import { LANGS, LIMITS, RETENTION_OPTIONS } from "../config.js";
-import { sanitizeCriteria } from "./criteria.js";
+import { sanitizeCriteria, withoutPerson } from "./criteria.js";
 import { WATCHED_FIELDS } from "./diff.js";
 
 /**
@@ -109,7 +109,7 @@ export function sanitizeMetaMap(o) {
 /** @param {any} o */
 export function sanitizeHistoryEntry(o) {
     if (!isObj(o)) return null;
-    const c = sanitizeCriteria(o);
+    const c = withoutPerson(sanitizeCriteria(o));
     if (!c.query) return null;
     return { ...c, at: isoOrEmpty(o.at) };
 }
@@ -117,7 +117,7 @@ export function sanitizeHistoryEntry(o) {
 /** @param {any} o */
 export function sanitizeSavedSearch(o) {
     if (!isObj(o)) return null;
-    const c = sanitizeCriteria(o);
+    const c = withoutPerson(sanitizeCriteria(o));
     const name = str(o.name, LIMITS.savedNameMax).trim();
     const id = str(o.id, 64);
     if (!c.query || !name || !/^[\w-]{1,64}$/.test(id)) return null;

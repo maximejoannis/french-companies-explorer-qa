@@ -1,6 +1,6 @@
 # Politique de confidentialité — French Companies Explorer
 
-*Dernière mise à jour : 11 octobre 2026 · version 2.1.0*
+*Dernière mise à jour : 26 décembre 2026 · version 2.1.1*
 
 French Companies Explorer est un **projet personnel, non commercial**, d'entraînement à l'assurance qualité (tests manuels et automatisés). Cette page décrit les données traitées et la façon de les maîtriser. Elle est aussi disponible dans l'application : page **Confidentialité** (`?view=privacy`).
 
@@ -26,15 +26,15 @@ French Companies Explorer est un **projet personnel, non commercial**, d'entraî
 | Favoris | Instantané de l'entreprise (sans dirigeants), date d'ajout, changements détectés | Jusqu'à suppression | Bouton ♥, « Tout supprimer », page Confidentialité |
 | Notes et tags | Texte saisi par toi (500 caractères max, 8 tags max) | Jusqu'à suppression | Page Favoris ou Confidentialité |
 | Comparaison | Jusqu'à 3 instantanés | Jusqu'à suppression | Page Comparer ou Confidentialité |
-| Historique | Critères de recherche et date | **90 jours par défaut** (30, 90, 365 jours ou sans limite) — purge automatique | Page Historique ou Confidentialité |
-| Recherches sauvegardées | Nom donné et critères | Jusqu'à suppression | Page Historique ou Confidentialité |
+| Historique | Critères de recherche (sans le nom de dirigeant) et date | **90 jours par défaut** (30, 90, 365 jours ou sans limite) — purge automatique | Page Historique ou Confidentialité |
+| Recherches sauvegardées | Nom donné et critères (sans le nom de dirigeant) | Jusqu'à suppression | Page Historique ou Confidentialité |
 | Préférences | Thème, langue, contraste, densité, durée de conservation… | Jusqu'à suppression | Page Confidentialité |
-| Cache hors ligne | Interface et dernières réponses de l'API **sans les dirigeants** | Réponses API : 24 h, purgées automatiquement | « Effacer toutes mes données » |
+| Cache hors ligne | Interface et dernières recherches avec leurs réponses, **sans les dirigeants, ni le nom et l'adresse des entrepreneurs individuels et des entreprises en diffusion partielle**. Recherches à proximité ou par dirigeant : jamais mises en cache | Réponses API : 24 h, purgées automatiquement | « Effacer toutes mes données » |
 | Labo QA (`?qa=1`) | Scénario de test choisi | Durée de l'onglet (sessionStorage) | Fermeture de l'onglet ou effacement total |
 
 Ces stockages servent uniquement à des fonctions demandées par l'utilisateur ou à la personnalisation de l'interface : ils relèvent des cas dispensés de consentement par la CNIL. Aucun bandeau de consentement n'est donc affiché.
 
-**Jamais enregistrés** : les dirigeants (personnes physiques), ta position GPS, le nom et l'adresse des entrepreneurs individuels (option activée par défaut) et des entreprises en diffusion partielle.
+**Jamais enregistrés par l'application** : les dirigeants (personnes physiques), y compris le nom saisi dans les filtres, ta position GPS, le nom et l'adresse des entrepreneurs individuels (option activée par défaut) et des entreprises en diffusion partielle.
 
 ## 4. Données transmises à des tiers
 
@@ -44,6 +44,8 @@ Ces stockages servent uniquement à des fonctions demandées par l'utilisateur o
 | API Découpage administratif (DINUM) | Nom de commune saisi, adresse IP | Autocomplétion des communes |
 | GitHub Pages | Adresse IP, navigateur (journaux techniques de l'hébergeur) | Au chargement du site |
 | OpenStreetMap, Annuaire des Entreprises | Adresse IP, page consultée | Uniquement si tu cliques sur un lien externe |
+
+Un nom de dirigeant saisi dans les filtres apparaît dans l'URL de la recherche : il peut donc rester dans l'historique du navigateur et dans les liens que tu partages. Un nom tapé dans le champ de recherche principal est traité comme n'importe quel mot-clé, donc conservé dans l'historique.
 
 La police d'écriture est hébergée sur le site : aucune requête n'est envoyée à Google Fonts.
 

@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.1.1] — 2026-12-26
+
+### Corrigé
+- #28 — Le nom et les prénoms de dirigeant saisis dans les filtres étaient enregistrés dans l'historique et les recherches sauvegardées. Ils ne le sont plus, et ceux déjà enregistrés sont effacés au chargement. Ils restent dans l'URL pour le partage de lien.
+- #29 — Le cache hors ligne conservait le nom et l'adresse des entrepreneurs individuels et des unités en diffusion partielle, ainsi que des adresses de requête contenant un nom de dirigeant ou une position. Le cache est désormais minimisé et l'ancien est supprimé à la mise à jour.
+- #30 — Export CSV : un nombre négatif (résultat net) était précédé d'une apostrophe et devenait du texte. Les textes commençant par `-` restent neutralisés.
+- #31 — `.github/dependabot.yml`, annoncé en 2.0.0, était absent.
+
+### Modifié
+- Hors ligne, les recherches à proximité et celles filtrées par dirigeant ne sont plus disponibles (jamais mises en cache).
+
+### Sécurité
+- Dépendances de développement (`cross-spawn`, `parse5`, `undici`, `vite`) mises à jour dans `package-lock.json` : `npm audit --audit-level=high` repasse au vert.
+
 ## [2.1.0] — 2026-10-11
 
 ### Ajouté

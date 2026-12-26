@@ -133,7 +133,7 @@ export function companyCard(ctx, c, opts) {
         h(
             "div",
             { class: "company-top" },
-            h("div", {}, statusBadge(ctx, c.status), h("h3", {}, c.name || ctx.t("common.noName")), h("p", { class: "muted" }, `SIREN ${c.siren}`)),
+            h("div", {}, statusBadge(ctx, c.status), h("h3", {}, displayName(ctx, c)), h("p", { class: "muted" }, `SIREN ${c.siren}`)),
             fav
         ),
         h(
@@ -208,7 +208,7 @@ export function companyTable(ctx, list, opts) {
                         h(
                             "button",
                             { type: "button", class: "link-button", "data-detail": c.siren, onclick: () => opts.onDetail(c.siren) },
-                            c.name || ctx.t("common.noName")
+                            displayName(ctx, c)
                         )
                     ),
                     h("td", {}, c.siren),

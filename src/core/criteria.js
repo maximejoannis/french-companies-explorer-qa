@@ -218,6 +218,25 @@ export function searchIdentity(input) {
 }
 
 /**
+ * Critères enregistrables : sans le nom ni les prénoms du dirigeant recherché (données personnelles, anomalie #28).
+ * @template {object} T
+ * @param {T} c
+ * @returns {T}
+ */
+export function withoutPerson(c) {
+    return { ...c, personName: "", personFirstNames: "" };
+}
+
+/**
+ * Indique si des critères visent une personne physique.
+ * @param {any} c
+ * @returns {boolean}
+ */
+export function hasPerson(c) {
+    return Boolean(c?.personName || c?.personFirstNames);
+}
+
+/**
  * @param {SearchCriteria} c
  * @returns {boolean}
  */

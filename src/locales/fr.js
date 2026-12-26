@@ -339,6 +339,7 @@ export const fr = {
     "save.empty": "Le nom de la recherche ne peut pas être vide.",
     "save.done": "Recherche sauvegardée.",
     "save.updated": "Recherche sauvegardée mise à jour.",
+    "save.personOmitted": "Le nom du dirigeant n’est pas enregistré.",
 
     "share.copied": "Lien copié.",
     "share.failed": "Copie impossible : copie l’adresse depuis la barre du navigateur.",

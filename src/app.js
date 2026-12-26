@@ -2,7 +2,7 @@
 import { API, DEMO_QUERIES, LANGS, LIMITS, STORAGE_KEYS } from "./config.js";
 import { toSnapshot } from "./core/company.js";
 import { addToCompare } from "./core/compare.js";
-import { criteriaDefaults } from "./core/criteria.js";
+import { criteriaDefaults, hasPerson } from "./core/criteria.js";
 import { createTranslator } from "./core/i18n.js";
 import { createRateLimiter, createSleep } from "./core/rate-limiter.js";
 import {
@@ -122,6 +122,10 @@ export function init(options) {
     if (retained.length !== initial.history.length) {
         initial.history = retained;
         storage.write(STORAGE_KEYS.history, retained);
+    }
+    // Anomalie #28 : les listes sont relues sans nom de dirigeant ; on réécrit aussi celles enregistrées par une version antérieure.
+    for (const key of /** @type {const} */ (["history", "saved"])) {
+        if (storage.read(STORAGE_KEYS[key], v => Array.isArray(v) && v.some(hasPerson))) storage.write(STORAGE_KEYS[key], initial[key]);
     }
     const store = createStore(initial);
     const sessionBackend = options.sessionBackend !== undefined ? options.sessionBackend : safeBackend(() => win.sessionStorage);
