@@ -46,7 +46,6 @@ Gravité : 🟥 bloquante · 🟧 majeure · 🟨 mineure.
 | 28 | Nom de dirigeant saisi dans les filtres enregistré dans l'historique et les recherches sauvegardées, contrairement à `PRIVACY.md` | 🟧 | `withoutPerson` à l'écriture et à la lecture, réécriture des anciennes données au chargement | `privacy.test.js` « #28 » |
 | 29 | Cache hors ligne : nom et adresse de personnes physiques dans les réponses, dirigeant et position dans les adresses de requête | 🟧 | `minimizeRawCompany` (liste blanche), requêtes sensibles non mises en cache, navigation enregistrée sans paramètres, cache `fce-api-v2` | `infra.test.js`, `privacy.test.js` « #29 » |
 | 30 | CSV : nombres négatifs transformés en texte par la protection contre les formules | 🟨 | Les valeurs de type `number` ne sont plus préfixées | `csv-export.test.js` « #30 » |
-| 31 | `dependabot.yml` annoncé mais absent | 🟨 | Fichier ajouté (npm et GitHub Actions, hebdomadaire) | — |
 
 ## Anomalies trouvées pendant le développement de la v2 (corrigées avant livraison)
 

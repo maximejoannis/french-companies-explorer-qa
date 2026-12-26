@@ -69,7 +69,7 @@ French Companies Explorer interroge l'**API Recherche d'Entreprises** (data.gouv
 | **Automatisation E2E**        | Plus de 110 `data-testid` stables, un signal « prêt », un Labo QA qui simule erreurs, latence et hors-ligne |
 | **RGPD**                      | Inventaire, export et effacement des données locales, conservation réglable, minimisation, 28 scénarios     |
 
-La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 4 autres en 2.1.1, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 424 tests et une CI bloquante.
+La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 3 autres en 2.1.1, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 424 tests et une CI bloquante.
 
 > Les tests unitaires et d'intégration (Vitest) sont dans ce dépôt. Les tests E2E **Playwright** vivent dans un dépôt séparé qui cible cette application.
 
