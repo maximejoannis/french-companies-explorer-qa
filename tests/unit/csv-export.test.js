@@ -17,7 +17,10 @@ describe("csv", () => {
         ["Renault", "Renault"],
         [null, ""],
         [undefined, ""],
-        [42, "42"]
+        [42, "42"],
+        [-5000, "-5000"],
+        ["-5000", "'-5000"],
+        [-Infinity, "'-Infinity"]
     ])("neutralise %j", (input, expected) => expect(neutralizeCsvFormula(input)).toBe(expected));
     it("échappe guillemets, séparateurs et retours à la ligne", () => {
         expect(csvEscape('Dit "bonjour"; ok\nfin')).toBe('"Dit ""bonjour""; ok\nfin"');
@@ -48,6 +51,10 @@ describe("export", () => {
     it("produit un CSV avec en-têtes traduits et valeurs neutralisées", () => {
         const csv = buildCsv([normalizeCompany(FIXTURE_COMPANIES[8])], ["siren", "name", "status"], { t });
         expect(csv.split("\r\n")).toEqual(['﻿"field.siren";"field.name";"field.status"', `"900000084";"'=CMD|' /C calc'!A0 CONSEIL";"status.active"`]);
+    });
+    it("regression: #30 exporte un résultat net négatif comme un nombre", () => {
+        const loss = { ...companies[0], finances: [{ year: 2023, revenue: 880000, netIncome: -12000, revenueChange: null }] };
+        expect(buildCsv([loss], ["siren", "netIncome"], { t }).split("\r\n")[1]).toBe('"900000001";"-12000"');
     });
     it("produit un JSON restreint aux colonnes choisies", () => {
         const json = JSON.parse(

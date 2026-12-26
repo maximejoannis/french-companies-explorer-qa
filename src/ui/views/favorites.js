@@ -193,6 +193,8 @@ export function createFavoritesView(ctx) {
                     missing += 1;
                     continue;
                 }
+                // Hors ligne, le cache peut servir une version minimisée : ne pas écraser un nom enregistré par choix de l'utilisateur.
+                if (company.minimized && !store.get().favorites.find(f => f.siren === siren)?.minimized) continue;
                 ctx.cacheCompanies([company]);
                 const fresh = ctx.storedSnapshot(company);
                 store.set({

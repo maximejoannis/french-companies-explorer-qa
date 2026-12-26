@@ -1,9 +1,10 @@
 // Service worker (module) — coquille mince, logique testée dans src/core/cache-strategy.js.
-import { isFresh, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
+import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
 
-const VERSION = "2.1.0";
+const VERSION = "2.1.1";
 const SHELL_CACHE = `fce-shell-${VERSION}`;
-const API_CACHE = "fce-api-v1";
+// v2 : les réponses mises en cache par la 2.1.0 contenaient des données non minimisées (anomalie #29).
+const API_CACHE = "fce-api-v2";
 const SHELL = ["./", "./index.html", "./styles.css", "./src/main.js", "./manifest.webmanifest", "./assets/icons/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -24,7 +25,7 @@ self.addEventListener("activate", event => {
     event.waitUntil(
         caches
             .keys()
-            .then(keys => Promise.all(keys.filter(k => k.startsWith("fce-shell-") && k !== SHELL_CACHE).map(k => caches.delete(k))))
+            .then(keys => Promise.all(keys.filter(k => k.startsWith("fce-") && k !== SHELL_CACHE && k !== API_CACHE).map(k => caches.delete(k))))
             .then(purgeExpiredApiResponses)
             .then(() => self.clients.claim())
     );
@@ -37,10 +38,11 @@ self.addEventListener("message", event => {
 
 async function shell(request) {
     const cache = await caches.open(SHELL_CACHE);
-    const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
+    const key = shellCacheKey(request);
+    const cached = await cache.match(key);
     const network = fetch(request)
         .then(response => {
-            if (response.ok) cache.put(request, response.clone());
+            if (response.ok) cache.put(key, response.clone());
             return response;
         })
         .catch(() => cached || caches.match("./index.html"));

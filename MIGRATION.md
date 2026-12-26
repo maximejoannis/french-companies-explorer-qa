@@ -1,5 +1,17 @@
 # Migration
 
+## 2.1.0 → 2.1.1
+
+| Changement | Impact pour les tests | Action recommandée |
+|---|---|---|
+| `personName` et `personFirstNames` sont toujours vides dans `fce:v2:history` et `fce:v2:saved-searches` | Relancer une recherche enregistrée ne réapplique pas le filtre dirigeant | Pour rejouer ce filtre, ouvrir l'URL (`?q=…&person=…`) |
+| Toast de sauvegarde complété si un dirigeant est saisi : « Recherche sauvegardée. Le nom du dirigeant n’est pas enregistré. » | Assertion textuelle exacte dans ce cas seulement | Mettre à jour |
+| Cache de l'API renommé `fce-api-v2` et minimisé | Tests qui lisent `fce-api-v1` | Lire `fce-api-v2` |
+| Hors ligne : proximité et recherche par dirigeant non servies par le cache | Message d'erreur réseau attendu | Adapter les tests hors ligne |
+| CSV : `"-12000"` au lieu de `"'-12000"` pour les colonnes numériques | Assertions sur les montants négatifs | Mettre à jour |
+
+Aucun sélecteur n'est supprimé ni renommé.
+
 ## 2.0.0 → 2.1.0
 
 | Changement | Impact pour les tests | Action recommandée |
@@ -21,7 +33,7 @@ Ce document s'adresse en priorité au **dépôt d'automatisation Playwright** et
 - Les attributs `data-*` utilisés comme sélecteurs : `data-route`, `data-query`, `data-fav`, `data-detail`, `data-compare`, `data-remove`, `data-open`, `data-h`, `data-saved`, `data-del-saved`, `data-rm`, `data-est-filter`, `data-remove-filter` (clés `cp`, `city`, `naf`, `department`, `region`, `workforce`, `status`, `size`, `sort`), `data-detail-fav`, `#resetActiveFilters`.
 - Les URL v1 (`?q=…&cp=…&status=…&size=…&sort=…&page=…`) restent valides.
 - Les textes français visibles (« 4 résultats », « Aucune entreprise ne correspond à cette recherche. », « Ajouté aux favoris. »…). **La langue par défaut reste le français**, même si le navigateur de test est en `en-US` (locale par défaut de Playwright). L'anglais ne s'active que par `?lang=en` ou par la préférence utilisateur.
-- Les données locales v1 (`fce_favorites`, `fce_history`, `fce_saved`, `fce_compare`, `fce_favorite_meta`, `fce_theme`) sont **migrées automatiquement** au premier chargement ; les clés v1 sont conservées (retour arrière possible).
+- Les données locales v1 (`fce_favorites`, `fce_history`, `fce_saved`, `fce_compare`, `fce_favorite_meta`, `fce_theme`) sont **migrées automatiquement** au premier chargement ; les clés v1 sont conservées (retour arrière possible) — **jusqu'à la 2.0.0 seulement**, voir 2.0.0 → 2.1.0.
 
 ## Ce qui change
 

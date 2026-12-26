@@ -41,8 +41,57 @@ export function minimizationReason(c, minimizeIndividuals) {
  */
 export function minimizeSnapshot(snapshot, minimizeIndividuals) {
     const reason = minimizationReason(snapshot, minimizeIndividuals);
-    if (!reason) return { ...snapshot, minimized: "" };
+    if (!reason) return { ...snapshot, minimized: snapshot.minimized || "" };
     return { ...snapshot, name: "", address: "", postalCode: "", siret: "", latitude: null, longitude: null, minimized: reason };
+}
+
+/** Champs d'une unité légale brute conservés en cache quand elle doit être minimisée (liste blanche). */
+const RAW_COMPANY_FIELDS = [
+    "siren",
+    "activite_principale",
+    "libelle_activite_principale",
+    "section_activite_principale",
+    "etat_administratif",
+    "date_creation",
+    "nature_juridique",
+    "categorie_entreprise",
+    "tranche_effectif_salarie",
+    "nombre_etablissements",
+    "nombre_etablissements_ouverts",
+    "statut_diffusion",
+    "complements"
+];
+const RAW_PLACE_FIELDS = ["libelle_commune", "departement", "region", "etat_administratif", "activite_principale", "est_siege"];
+
+/**
+ * @param {any} source
+ * @param {string[]} fields
+ */
+function pick(source, fields) {
+    if (!source || typeof source !== "object") return {};
+    return Object.fromEntries(fields.filter(f => f in source).map(f => [f, source[f]]));
+}
+
+/**
+ * Prépare un résultat brut de l'API pour le cache hors ligne (anomalie #29).
+ * Les dirigeants sont toujours retirés. Entrepreneurs individuels et diffusion partielle : liste blanche de champs,
+ * sans nom, adresse, SIRET ni coordonnées. Le service worker n'a pas accès aux préférences : la règle s'applique toujours.
+ * @param {any} raw
+ */
+export function minimizeRawCompany(raw) {
+    if (!raw || typeof raw !== "object") return raw;
+    const rest = { ...raw };
+    delete rest.dirigeants;
+    const labels = raw.complements?.est_entrepreneur_individuel === true ? ["est_entrepreneur_individuel"] : [];
+    const reason = minimizationReason({ diffusion: raw.statut_diffusion, legal: String(raw.nature_juridique ?? ""), labels }, true);
+    if (!reason) return rest;
+    const places = Array.isArray(raw.matching_etablissements) ? raw.matching_etablissements : [];
+    return {
+        ...pick(raw, RAW_COMPANY_FIELDS),
+        siege: pick(raw.siege, RAW_PLACE_FIELDS),
+        matching_etablissements: places.map(p => pick(p, RAW_PLACE_FIELDS)),
+        fce_minimized: reason
+    };
 }
 
 /**

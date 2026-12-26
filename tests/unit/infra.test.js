@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { isFresh, strategyFor, stripPersonalData } from "../../src/core/cache-strategy.js";
+import { FIXTURE_COMPANIES } from "../../src/qa-lab/fixtures.js";
+import { normalizeCompany } from "../../src/core/company.js";
+import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "../../src/core/cache-strategy.js";
 import { createTranslator, missingKeys } from "../../src/core/i18n.js";
 import { abortError, createRateLimiter, createSleep } from "../../src/core/rate-limiter.js";
 import { resolveShortcut } from "../../src/core/shortcuts.js";
@@ -103,6 +105,46 @@ describe("cache strategy", () => {
         expect(payload.results[0].dirigeants).toHaveLength(1);
         expect(stripPersonalData(null)).toBeNull();
         expect(stripPersonalData([{ a: 1 }])).toEqual([{ a: 1 }]);
+    });
+    it.each([
+        ["900000043", "ei", "ASSERTIONS"],
+        ["900000118", "partial", ""]
+    ])("regression: #29 minimise %s (%s) avant mise en cache", (siren, reason, secret) => {
+        const raw = FIXTURE_COMPANIES.find(c => c.siren === siren);
+        const text = JSON.stringify(stripPersonalData({ results: [raw], total_results: 1 }));
+        for (const value of [raw.nom_complet, raw.siege.adresse, raw.siege.siret, secret].filter(Boolean)) expect(text).not.toContain(value);
+        const company = normalizeCompany(JSON.parse(text).results[0]);
+        expect(company).toMatchObject({
+            siren,
+            name: "",
+            address: raw.siege.libelle_commune,
+            siret: "",
+            latitude: null,
+            minimized: reason,
+            city: raw.siege.libelle_commune
+        });
+        expect(company.establishments).toHaveLength(raw.matching_etablissements.length);
+    });
+    it("regression: #29 détecte un entrepreneur individuel par son label et tolère une réponse incomplète", () => {
+        const [r] = stripPersonalData({ results: [{ siren: "1", nom_complet: "X", complements: { est_entrepreneur_individuel: true } }] }).results;
+        expect(r).toMatchObject({ siren: "1", siege: {}, matching_etablissements: [], fce_minimized: "ei" });
+        expect(r).not.toHaveProperty("nom_complet");
+    });
+    it("regression: #29 conserve intacte une société, hors dirigeants", () => {
+        const raw = FIXTURE_COMPANIES[0];
+        const [r] = stripPersonalData({ results: [raw] }).results;
+        const expected = { ...raw };
+        delete expected.dirigeants;
+        expect(r).toEqual(expected);
+    });
+    it.each(["search?q=x&nom_personne=TESTEUR", "search?q=x&prenoms_personne=Alice", "near_point?lat=48.85&long=2.35", "search?q=x&minimal=true"])(
+        "regression: #29 ne met pas en cache %s",
+        path => expect(strategyFor({ method: "GET", url: `https://recherche-entreprises.api.gouv.fr/${path}` }, origin)).toBe("bypass")
+    );
+    it("regression: #29 enregistre une navigation sans ses paramètres", () => {
+        const url = `${origin}/app/?q=paris&person=TESTEUR&lat=48.85`;
+        expect(shellCacheKey({ mode: "navigate", url })).toBe(`${origin}/app/`);
+        expect(shellCacheKey({ mode: "cors", url: `${origin}/app/a.js?v=1` })).toBe(`${origin}/app/a.js?v=1`);
     });
 });
 

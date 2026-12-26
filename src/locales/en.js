@@ -333,6 +333,7 @@ export const en = {
     "save.empty": "The search name cannot be empty.",
     "save.done": "Search saved.",
     "save.updated": "Saved search updated.",
+    "save.personOmitted": "The director's name is not stored.",
 
     "share.copied": "Link copied.",
     "share.failed": "Copy failed: copy the address from the browser bar.",

@@ -23,6 +23,10 @@ Préparation commune : `?qa=1&qaScenario=fixtures` (données fictives, aucun ré
 | RGPD-08 | Diffusion partielle | `?view=detail&siren=900000118`, ajouter aux favoris (option décochée) | Bandeau d'information ; `minimized: "partial"` quoi qu'il arrive | `detail-partial-diffusion` | `privacy.test.js` |
 | RGPD-09 | Géolocalisation | Simuler une position (Playwright `geolocation`), « Utiliser ma position » | Coordonnées arrondies à 2 décimales dans l'URL ; rien dans `localStorage` | `nearby-use-location`, `nearby-point` | `shell.test.js` |
 | RGPD-10 | Refus de géolocalisation | Refuser la permission | Message de repli, aucune erreur | `nearby-state` | `shell.test.js` |
+| RGPD-25 | Nom de dirigeant recherché | Rechercher « paris » avec le filtre dirigeant « TESTEUR », sauvegarder la recherche | « TESTEUR » dans l'URL, absent de `localStorage` ; toast « … Le nom du dirigeant n’est pas enregistré. » | `filter-person`, `save-search-confirm` | `privacy.test.js` |
+| RGPD-26 | Nettoyage des anciens noms | Injecter (`addInitScript`) un historique avec `personName: "TESTEUR"`, charger | Entrée conservée, nom effacé du stockage | `history-item` | `privacy.test.js` |
+| RGPD-27 | Cache hors ligne minimisé | **Sans** `?qa=1`, simuler l'API avec `context.route`, rechercher « cafe », lire `caches` avec `page.evaluate`, puis couper l'API et recharger | Cache `fce-api-v2` sans nom ni adresse ; carte « Entrepreneur individuel (SIREN …) » hors ligne | `company-card-900000043` | `infra.test.js`, `privacy.test.js` |
+| RGPD-28 | Adresses mises en cache | Même préparation, ouvrir `?q=paris&person=TESTEUR` puis une recherche à proximité, lister les clés de `caches` | Aucune clé ne contient « TESTEUR », `lat` ni `long` | — | `infra.test.js` |
 | RGPD-11 | Export avec dirigeants | Configurer l'export, cocher « Dirigeants » | Avertissement visible avant téléchargement | `export-column-directors`, `#exportPersonalWarning` | `views.test.js` |
 
 ## C. Conservation limitée

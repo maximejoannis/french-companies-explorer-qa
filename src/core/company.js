@@ -167,7 +167,8 @@ export function normalizeCompany(raw) {
         vat: apiVat || computeVatNumber(siren),
         vatComputed: !apiVat && Boolean(siren),
         diffusion: str(x.statut_diffusion, 1).toUpperCase(),
-        minimized: ""
+        // Marqueur posé par le cache hors ligne (minimizeRawCompany), jamais par l'API.
+        minimized: ["ei", "partial"].includes(x.fce_minimized) ? x.fce_minimized : ""
     };
 }
 
