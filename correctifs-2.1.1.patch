@@ -1,0 +1,1438 @@
+diff --git a/.github/dependabot.yml b/.github/dependabot.yml
+new file mode 100644
+index 0000000..df9544b
+--- /dev/null
++++ b/.github/dependabot.yml
+@@ -0,0 +1,28 @@
++# Mises à jour hebdomadaires. Les versions mineures et correctives sont regroupées ; chaque version majeure a sa propre PR.
++version: 2
++updates:
++  - package-ecosystem: npm
++    directory: /
++    schedule:
++      interval: weekly
++      day: monday
++      timezone: Europe/Paris
++    open-pull-requests-limit: 5
++    commit-message:
++      prefix: chore
++      include: scope
++    groups:
++      outillage:
++        update-types: [minor, patch]
++
++  - package-ecosystem: github-actions
++    directory: /
++    schedule:
++      interval: weekly
++      day: monday
++      timezone: Europe/Paris
++    commit-message:
++      prefix: ci
++    groups:
++      actions:
++        update-types: [minor, patch]
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 42442dd..790dca9 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,20 @@
+ 
+ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+ 
++## [2.1.1] — 2026-12-26
++
++### Corrigé
++- #28 — Le nom et les prénoms de dirigeant saisis dans les filtres étaient enregistrés dans l'historique et les recherches sauvegardées. Ils ne le sont plus, et ceux déjà enregistrés sont effacés au chargement. Ils restent dans l'URL pour le partage de lien.
++- #29 — Le cache hors ligne conservait le nom et l'adresse des entrepreneurs individuels et des unités en diffusion partielle, ainsi que des adresses de requête contenant un nom de dirigeant ou une position. Le cache est désormais minimisé et l'ancien est supprimé à la mise à jour.
++- #30 — Export CSV : un nombre négatif (résultat net) était précédé d'une apostrophe et devenait du texte. Les textes commençant par `-` restent neutralisés.
++- #31 — `.github/dependabot.yml`, annoncé en 2.0.0, était absent.
++
++### Modifié
++- Hors ligne, les recherches à proximité et celles filtrées par dirigeant ne sont plus disponibles (jamais mises en cache).
++
++### Sécurité
++- Dépendances de développement (`cross-spawn`, `parse5`, `undici`, `vite`) mises à jour dans `package-lock.json` : `npm audit --audit-level=high` repasse au vert.
++
+ ## [2.1.0] — 2026-10-11
+ 
+ ### Ajouté
+diff --git a/MIGRATION.md b/MIGRATION.md
+index 9992452..254e723 100644
+--- a/MIGRATION.md
++++ b/MIGRATION.md
+@@ -1,5 +1,17 @@
+ # Migration
+ 
++## 2.1.0 → 2.1.1
++
++| Changement | Impact pour les tests | Action recommandée |
++|---|---|---|
++| `personName` et `personFirstNames` sont toujours vides dans `fce:v2:history` et `fce:v2:saved-searches` | Relancer une recherche enregistrée ne réapplique pas le filtre dirigeant | Pour rejouer ce filtre, ouvrir l'URL (`?q=…&person=…`) |
++| Toast de sauvegarde complété si un dirigeant est saisi : « Recherche sauvegardée. Le nom du dirigeant n’est pas enregistré. » | Assertion textuelle exacte dans ce cas seulement | Mettre à jour |
++| Cache de l'API renommé `fce-api-v2` et minimisé | Tests qui lisent `fce-api-v1` | Lire `fce-api-v2` |
++| Hors ligne : proximité et recherche par dirigeant non servies par le cache | Message d'erreur réseau attendu | Adapter les tests hors ligne |
++| CSV : `"-12000"` au lieu de `"'-12000"` pour les colonnes numériques | Assertions sur les montants négatifs | Mettre à jour |
++
++Aucun sélecteur n'est supprimé ni renommé.
++
+ ## 2.0.0 → 2.1.0
+ 
+ | Changement | Impact pour les tests | Action recommandée |
+@@ -21,7 +33,7 @@ Ce document s'adresse en priorité au **dépôt d'automatisation Playwright** et
+ - Les attributs `data-*` utilisés comme sélecteurs : `data-route`, `data-query`, `data-fav`, `data-detail`, `data-compare`, `data-remove`, `data-open`, `data-h`, `data-saved`, `data-del-saved`, `data-rm`, `data-est-filter`, `data-remove-filter` (clés `cp`, `city`, `naf`, `department`, `region`, `workforce`, `status`, `size`, `sort`), `data-detail-fav`, `#resetActiveFilters`.
+ - Les URL v1 (`?q=…&cp=…&status=…&size=…&sort=…&page=…`) restent valides.
+ - Les textes français visibles (« 4 résultats », « Aucune entreprise ne correspond à cette recherche. », « Ajouté aux favoris. »…). **La langue par défaut reste le français**, même si le navigateur de test est en `en-US` (locale par défaut de Playwright). L'anglais ne s'active que par `?lang=en` ou par la préférence utilisateur.
+-- Les données locales v1 (`fce_favorites`, `fce_history`, `fce_saved`, `fce_compare`, `fce_favorite_meta`, `fce_theme`) sont **migrées automatiquement** au premier chargement ; les clés v1 sont conservées (retour arrière possible).
++- Les données locales v1 (`fce_favorites`, `fce_history`, `fce_saved`, `fce_compare`, `fce_favorite_meta`, `fce_theme`) sont **migrées automatiquement** au premier chargement ; les clés v1 sont conservées (retour arrière possible) — **jusqu'à la 2.0.0 seulement**, voir 2.0.0 → 2.1.0.
+ 
+ ## Ce qui change
+ 
+diff --git a/PRIVACY.md b/PRIVACY.md
+index ffa8a5f..1998ea2 100644
+--- a/PRIVACY.md
++++ b/PRIVACY.md
+@@ -1,6 +1,6 @@
+ # Politique de confidentialité — French Companies Explorer
+ 
+-*Dernière mise à jour : 11 octobre 2026 · version 2.1.0*
++*Dernière mise à jour : 26 décembre 2026 · version 2.1.1*
+ 
+ French Companies Explorer est un **projet personnel, non commercial**, d'entraînement à l'assurance qualité (tests manuels et automatisés). Cette page décrit les données traitées et la façon de les maîtriser. Elle est aussi disponible dans l'application : page **Confidentialité** (`?view=privacy`).
+ 
+@@ -26,15 +26,15 @@ French Companies Explorer est un **projet personnel, non commercial**, d'entraî
+ | Favoris | Instantané de l'entreprise (sans dirigeants), date d'ajout, changements détectés | Jusqu'à suppression | Bouton ♥, « Tout supprimer », page Confidentialité |
+ | Notes et tags | Texte saisi par toi (500 caractères max, 8 tags max) | Jusqu'à suppression | Page Favoris ou Confidentialité |
+ | Comparaison | Jusqu'à 3 instantanés | Jusqu'à suppression | Page Comparer ou Confidentialité |
+-| Historique | Critères de recherche et date | **90 jours par défaut** (30, 90, 365 jours ou sans limite) — purge automatique | Page Historique ou Confidentialité |
+-| Recherches sauvegardées | Nom donné et critères | Jusqu'à suppression | Page Historique ou Confidentialité |
++| Historique | Critères de recherche (sans le nom de dirigeant) et date | **90 jours par défaut** (30, 90, 365 jours ou sans limite) — purge automatique | Page Historique ou Confidentialité |
++| Recherches sauvegardées | Nom donné et critères (sans le nom de dirigeant) | Jusqu'à suppression | Page Historique ou Confidentialité |
+ | Préférences | Thème, langue, contraste, densité, durée de conservation… | Jusqu'à suppression | Page Confidentialité |
+-| Cache hors ligne | Interface et dernières réponses de l'API **sans les dirigeants** | Réponses API : 24 h, purgées automatiquement | « Effacer toutes mes données » |
++| Cache hors ligne | Interface et dernières recherches avec leurs réponses, **sans les dirigeants, ni le nom et l'adresse des entrepreneurs individuels et des entreprises en diffusion partielle**. Recherches à proximité ou par dirigeant : jamais mises en cache | Réponses API : 24 h, purgées automatiquement | « Effacer toutes mes données » |
+ | Labo QA (`?qa=1`) | Scénario de test choisi | Durée de l'onglet (sessionStorage) | Fermeture de l'onglet ou effacement total |
+ 
+ Ces stockages servent uniquement à des fonctions demandées par l'utilisateur ou à la personnalisation de l'interface : ils relèvent des cas dispensés de consentement par la CNIL. Aucun bandeau de consentement n'est donc affiché.
+ 
+-**Jamais enregistrés** : les dirigeants (personnes physiques), ta position GPS, le nom et l'adresse des entrepreneurs individuels (option activée par défaut) et des entreprises en diffusion partielle.
++**Jamais enregistrés par l'application** : les dirigeants (personnes physiques), y compris le nom saisi dans les filtres, ta position GPS, le nom et l'adresse des entrepreneurs individuels (option activée par défaut) et des entreprises en diffusion partielle.
+ 
+ ## 4. Données transmises à des tiers
+ 
+@@ -45,6 +45,8 @@ Ces stockages servent uniquement à des fonctions demandées par l'utilisateur o
+ | GitHub Pages | Adresse IP, navigateur (journaux techniques de l'hébergeur) | Au chargement du site |
+ | OpenStreetMap, Annuaire des Entreprises | Adresse IP, page consultée | Uniquement si tu cliques sur un lien externe |
+ 
++Un nom de dirigeant saisi dans les filtres apparaît dans l'URL de la recherche : il peut donc rester dans l'historique du navigateur et dans les liens que tu partages. Un nom tapé dans le champ de recherche principal est traité comme n'importe quel mot-clé, donc conservé dans l'historique.
++
+ La police d'écriture est hébergée sur le site : aucune requête n'est envoyée à Google Fonts.
+ 
+ La géolocalisation n'est demandée **qu'au clic** sur « Utiliser ma position ». Elle est arrondie à 2 décimales (~1 km) avant tout envoi et apparaît dans l'URL de la recherche (historique du navigateur, liens partagés). Elle n'est jamais enregistrée par l'application.
+diff --git a/README.md b/README.md
+index 250e902..5e84aeb 100644
+--- a/README.md
++++ b/README.md
+@@ -6,9 +6,9 @@
+ 
+ [![CI](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml)
+ [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Ffrench-companies-explorer-qa%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/french-companies-explorer-qa/)
+-[![Version](https://img.shields.io/badge/version-2.1.0-2563eb)](CHANGELOG.md)
+-[![Tests](https://img.shields.io/badge/tests-406%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+-[![Couverture](https://img.shields.io/badge/couverture%20lignes-97%2C7%20%25-brightgreen)](#-qualité-et-tests)
++[![Version](https://img.shields.io/badge/version-2.1.1-2563eb)](CHANGELOG.md)
++[![Tests](https://img.shields.io/badge/tests-424%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
++[![Couverture](https://img.shields.io/badge/couverture%20lignes-97%2C8%20%25-brightgreen)](#-qualité-et-tests)
+ [![Anomalies v1](https://img.shields.io/badge/anomalies%20v1-27%20corrig%C3%A9es-brightgreen)](docs/AUDIT.md)
+ [![npm audit](https://img.shields.io/badge/npm%20audit-0%20vuln%C3%A9rabilit%C3%A9-brightgreen)](#-qualité-et-tests)
+ 
+@@ -67,9 +67,9 @@ French Companies Explorer interroge l'**API Recherche d'Entreprises** (data.gouv
+ | **Tests d'API**               | Une vraie API publique, avec ses limites documentées (7 req/s, 25 résultats par page, erreurs 400/404/429)  |
+ | **Cohérence API ↔ interface** | Les mêmes données visibles dans la réponse JSON et à l'écran (identifiants, finances, établissements…)      |
+ | **Automatisation E2E**        | Plus de 110 `data-testid` stables, un signal « prêt », un Labo QA qui simule erreurs, latence et hors-ligne |
+-| **RGPD**                      | Inventaire, export et effacement des données locales, conservation réglable, minimisation, 24 scénarios     |
++| **RGPD**                      | Inventaire, export et effacement des données locales, conservation réglable, minimisation, 28 scénarios     |
+ 
+-La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), garde-fous de sécurité, **16 nouvelles fonctionnalités**, 406 tests et une CI bloquante.
++La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 4 autres en 2.1.1, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 424 tests et une CI bloquante.
+ 
+ > Les tests unitaires et d'intégration (Vitest) sont dans ce dépôt. Les tests E2E **Playwright** vivent dans un dépôt séparé qui cible cette application.
+ 
+@@ -252,7 +252,7 @@ french-companies-explorer-qa/
+ | **Stockage non fiable**  | Origine `*.github.io` partagée : clés versionnées `fce:v2:*`, validation de schéma à chaque lecture, écritures protégées (quota, navigation privée), plafonds (100 favoris, 12 historiques…)      |
+ | **Réseau**               | Timeout de 8 s, erreurs typées (400, 404, 429, 5xx, réseau, timeout, JSON invalide), 2 relances max avec backoff et `Retry-After`, 5 req/s max (limite de l'API : 7), réponses obsolètes ignorées |
+ | **Entrées**              | Listes blanches pour tous les paramètres d'URL, longueurs maximales, formats validés avant tout appel                                                                                             |
+-| **Export CSV**           | Neutralisation des cellules commençant par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot                                                                                                |
++| **Export CSV**           | Neutralisation des cellules commençant par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot (les nombres restent intacts)                                                                                                |
+ | **Dépendances**          | `npm audit --audit-level=high` bloquant en CI                                                                                                                                                     |
+ 
+ ---
+@@ -264,7 +264,7 @@ Même pour un projet personnel, la gestion des données personnelles est intégr
+ - **Aucune collecte** : ni compte, ni cookie, ni mesure d'audience. Les données restent dans le navigateur, et la police est hébergée dans le dépôt (pas de Google Fonts).
+ - **Page Confidentialité** (`?view=privacy`) : inventaire en temps réel, export JSON (portabilité), effacement par catégorie ou total (stockage v1/v2, session, caches), durée de conservation de l'historique (90 jours par défaut).
+ - **Minimisation** : dirigeants et position jamais enregistrés ; entrepreneurs individuels et unités en diffusion partielle (`statut_diffusion = "P"`) enregistrés sans nom ni adresse ; colonne « Dirigeants » désactivée par défaut à l'export.
+-- **Documents** : [PRIVACY.md](PRIVACY.md) (politique et mentions légales) et [docs/RGPD-TESTS.md](docs/RGPD-TESTS.md) (24 scénarios de test prêts à automatiser).
++- **Documents** : [PRIVACY.md](PRIVACY.md) (politique et mentions légales) et [docs/RGPD-TESTS.md](docs/RGPD-TESTS.md) (28 scénarios de test prêts à automatiser).
+ 
+ ---
+ 
+@@ -272,11 +272,11 @@ Même pour un projet personnel, la gestion des données personnelles est intégr
+ 
+ | Indicateur                     | Seuil bloquant                 | Mesuré                           |
+ | ------------------------------ | ------------------------------ | -------------------------------- |
+-| Tests                          | tous verts                     | **406** (19 fichiers)            |
+-| Couverture des lignes          | ≥ 80 % (≥ 90 % sur `src/core`) | **97,7 %** (`src/core` : 99,6 %) |
+-| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,0 %** (`src/core` : 98,0 %) |
+-| Couverture des fonctions       | ≥ 80 % (≥ 90 % sur `src/core`) | **95,1 %** (`src/core` : 99,0 %) |
+-| Couverture des instructions    | ≥ 80 % (≥ 90 % sur `src/core`) | **96,2 %** (`src/core` : 99,5 %) |
++| Tests                          | tous verts                     | **424** (19 fichiers)            |
++| Couverture des lignes          | ≥ 80 % (≥ 90 % sur `src/core`) | **97,8 %** (`src/core` : 99,6 %) |
++| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,3 %** (`src/core` : 98,1 %) |
++| Couverture des fonctions       | ≥ 80 % (≥ 90 % sur `src/core`) | **95,4 %** (`src/core` : 99,0 %) |
++| Couverture des instructions    | ≥ 80 % (≥ 90 % sur `src/core`) | **96,3 %** (`src/core` : 99,5 %) |
+ | Lint, types, format            | 0 erreur                       | 0                                |
+ | `npm audit --audit-level=high` | 0                              | 0 vulnérabilité                  |
+ 
+@@ -301,7 +301,7 @@ flowchart LR
+ | [MIGRATION.md](MIGRATION.md)                 | Changements visibles pour le dépôt d'automatisation               |
+ | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Fonctionnalités → fichiers → tests → `data-testid`                |
+ | [PRIVACY.md](PRIVACY.md)                     | Politique de confidentialité et mentions légales                  |
+-| [docs/RGPD-TESTS.md](docs/RGPD-TESTS.md)     | 24 scénarios de test RGPD                                         |
++| [docs/RGPD-TESTS.md](docs/RGPD-TESTS.md)     | 28 scénarios de test RGPD                                         |
+ | [docs/LIMITES.md](docs/LIMITES.md)           | Limites connues et suites possibles                               |
+ 
+ ---
+diff --git a/docs/AUDIT.md b/docs/AUDIT.md
+index b7cb1f9..1d8f5a9 100644
+--- a/docs/AUDIT.md
++++ b/docs/AUDIT.md
+@@ -39,6 +39,15 @@ Gravité : 🟥 bloquante · 🟧 majeure · 🟨 mineure.
+ |---|---|---|---|---|
+ | 27 | Les clés v1 étaient conservées après migration : une donnée effacée dans la v2 restait stockée (droit à l'effacement non respecté) | 🟧 | Suppression des clés v1 après migration réussie, nettoyage des installations déjà migrées | `privacy.test.js`, `services.test.js` |
+ 
++## Écarts entre documentation et code (corrigés en 2.1.1)
++
++| # | Anomalie | Gravité | Correction | Test |
++|---|---|---|---|---|
++| 28 | Nom de dirigeant saisi dans les filtres enregistré dans l'historique et les recherches sauvegardées, contrairement à `PRIVACY.md` | 🟧 | `withoutPerson` à l'écriture et à la lecture, réécriture des anciennes données au chargement | `privacy.test.js` « #28 » |
++| 29 | Cache hors ligne : nom et adresse de personnes physiques dans les réponses, dirigeant et position dans les adresses de requête | 🟧 | `minimizeRawCompany` (liste blanche), requêtes sensibles non mises en cache, navigation enregistrée sans paramètres, cache `fce-api-v2` | `infra.test.js`, `privacy.test.js` « #29 » |
++| 30 | CSV : nombres négatifs transformés en texte par la protection contre les formules | 🟨 | Les valeurs de type `number` ne sont plus préfixées | `csv-export.test.js` « #30 » |
++| 31 | `dependabot.yml` annoncé mais absent | 🟨 | Fichier ajouté (npm et GitHub Actions, hebdomadaire) | — |
++
+ ## Anomalies trouvées pendant le développement de la v2 (corrigées avant livraison)
+ 
+ - Le service worker rechargeait la page lors de sa **première** prise de contrôle (`clients.claim`), ce qui annulait la première navigation : rechargement désormais conditionné à l'acceptation explicite d'une mise à jour (`pwa.test.js`).
+diff --git a/docs/RGPD-TESTS.md b/docs/RGPD-TESTS.md
+index 586f6de..1cf068e 100644
+--- a/docs/RGPD-TESTS.md
++++ b/docs/RGPD-TESTS.md
+@@ -23,6 +23,10 @@ Préparation commune : `?qa=1&qaScenario=fixtures` (données fictives, aucun ré
+ | RGPD-08 | Diffusion partielle | `?view=detail&siren=900000118`, ajouter aux favoris (option décochée) | Bandeau d'information ; `minimized: "partial"` quoi qu'il arrive | `detail-partial-diffusion` | `privacy.test.js` |
+ | RGPD-09 | Géolocalisation | Simuler une position (Playwright `geolocation`), « Utiliser ma position » | Coordonnées arrondies à 2 décimales dans l'URL ; rien dans `localStorage` | `nearby-use-location`, `nearby-point` | `shell.test.js` |
+ | RGPD-10 | Refus de géolocalisation | Refuser la permission | Message de repli, aucune erreur | `nearby-state` | `shell.test.js` |
++| RGPD-25 | Nom de dirigeant recherché | Rechercher « paris » avec le filtre dirigeant « TESTEUR », sauvegarder la recherche | « TESTEUR » dans l'URL, absent de `localStorage` ; toast « … Le nom du dirigeant n’est pas enregistré. » | `filter-person`, `save-search-confirm` | `privacy.test.js` |
++| RGPD-26 | Nettoyage des anciens noms | Injecter (`addInitScript`) un historique avec `personName: "TESTEUR"`, charger | Entrée conservée, nom effacé du stockage | `history-item` | `privacy.test.js` |
++| RGPD-27 | Cache hors ligne minimisé | **Sans** `?qa=1`, simuler l'API avec `context.route`, rechercher « cafe », lire `caches` avec `page.evaluate`, puis couper l'API et recharger | Cache `fce-api-v2` sans nom ni adresse ; carte « Entrepreneur individuel (SIREN …) » hors ligne | `company-card-900000043` | `infra.test.js`, `privacy.test.js` |
++| RGPD-28 | Adresses mises en cache | Même préparation, ouvrir `?q=paris&person=TESTEUR` puis une recherche à proximité, lister les clés de `caches` | Aucune clé ne contient « TESTEUR », `lat` ni `long` | — | `infra.test.js` |
+ | RGPD-11 | Export avec dirigeants | Configurer l'export, cocher « Dirigeants » | Avertissement visible avant téléchargement | `export-column-directors`, `#exportPersonalWarning` | `views.test.js` |
+ 
+ ## C. Conservation limitée
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index 594ec70..680032c 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -17,7 +17,7 @@
+ | N-13 | Préférences d'affichage | ✅ Livrée | `src/ui/preferences.js`, `styles.css` | `schema.test.js`, `shell.test.js` › préférences | `preferences-open`, `preferences-dialog`, `pref-theme`, `pref-contrast`, `pref-density`, `pref-motion`, `pref-font-scale`, `pref-lang` |
+ | N-14 | Interface FR / EN | ✅ Livrée (français par défaut, voir MIGRATION) | `src/core/i18n.js`, `src/locales/*.js`, `src/ui/i18n-dom.js` | `i18n-parity.test.js`, `shell.test.js` › langue | `lang-switch` |
+ | N-15 | Page « À propos & nouveautés » | ✅ Livrée | `src/ui/views/about.js`, `version.json`, `scripts/write-version.mjs` | `shell.test.js` › à propos | `nav-about`, `about-version`, `about-api-status` |
+-| N-16 | Confidentialité et RGPD (inventaire, export, effacement, conservation, minimisation, diffusion partielle) | ✅ Livrée (2.1.0) | `src/core/privacy.js`, `src/ui/views/privacy.js`, `src/services/storage.js`, `sw.js`, `LICENSE`, `PRIVACY.md` | `privacy.test.js` (unitaire et intégration), `qa-lab.test.js`, plan `docs/RGPD-TESTS.md` | `footer-privacy`, `footer-license`, `privacy-summary`, `privacy-inventory`, `privacy-count-<cat>`, `privacy-erase-<cat>`, `privacy-total-size`, `privacy-export`, `privacy-erase-all`, `privacy-status`, `privacy-retention`, `privacy-minimize`, `privacy-recipients`, `privacy-legal`, `privacy-license-link`, `erase-dialog`, `erase-ack`, `erase-confirm`, `erase-cancel`, `detail-partial-diffusion`, `favorite-minimized`, `qa-lab-storage` |
++| N-16 | Confidentialité et RGPD (inventaire, export, effacement, conservation, minimisation, diffusion partielle) | ✅ Livrée (2.1.0, complétée en 2.1.1) | `src/core/privacy.js`, `src/ui/views/privacy.js`, `src/services/storage.js`, `sw.js`, `LICENSE`, `PRIVACY.md` | `privacy.test.js` (unitaire et intégration), `qa-lab.test.js`, plan `docs/RGPD-TESTS.md` | `footer-privacy`, `footer-license`, `privacy-summary`, `privacy-inventory`, `privacy-count-<cat>`, `privacy-erase-<cat>`, `privacy-total-size`, `privacy-export`, `privacy-erase-all`, `privacy-status`, `privacy-retention`, `privacy-minimize`, `privacy-recipients`, `privacy-legal`, `privacy-license-link`, `erase-dialog`, `erase-ack`, `erase-confirm`, `erase-cancel`, `detail-partial-diffusion`, `favorite-minimized`, `qa-lab-storage` |
+ 
+ Autres `data-testid` transverses ajoutés : `search-state`, `error-retry`, `menu-toggle`, `history-item`, `saved-search-item`, `save-search-dialog`, `save-search-name`, `save-search-confirm`, `nearby-*`.
+ Total : 8 `data-testid` en v1.1.1 → plus de 110 en v2.0.0, **sans en supprimer ni en renommer aucun**.
+diff --git a/index.html b/index.html
+index 5fa5ddf..d4a01a8 100644
+--- a/index.html
++++ b/index.html
+@@ -7,7 +7,7 @@
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <title>French Companies Explorer</title>
+   <meta name="description" content="Application d'entraînement QA utilisant l'API Recherche d'Entreprises (data.gouv.fr).">
+-  <meta name="application-name" content="French Companies Explorer 2.1.0">
++  <meta name="application-name" content="French Companies Explorer 2.1.1">
+   <meta name="theme-color" content="#2563eb">
+   <link rel="manifest" href="./manifest.webmanifest">
+   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+diff --git a/package-lock.json b/package-lock.json
+index 4df91e0..c9a3340 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+     "name": "french-companies-explorer-qa",
+-    "version": "2.1.0",
++    "version": "2.1.1",
+     "lockfileVersion": 3,
+     "requires": true,
+     "packages": {
+         "": {
+             "name": "french-companies-explorer-qa",
+-            "version": "2.1.0",
++            "version": "2.1.1",
+             "license": "MIT",
+             "devDependencies": {
+                 "@eslint/js": "10.0.1",
+@@ -338,20 +338,37 @@
+             }
+         },
+         "node_modules/@eslint/config-array": {
+-            "version": "0.23.5",
+-            "resolved": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.5.tgz",
+-            "integrity": "sha512-Y3kKLvC1dvTOT+oGlqNQ1XLqK6D1HU2YXPc52NmAlJZbMMWDzGYXMiPRJ8TYD39muD/OTjlZmNJ4ib7dvSrMBA==",
++            "version": "0.23.7",
++            "resolved": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
++            "integrity": "sha512-Ix1tmZjA7/OmE7ROAfORe83hVnqlDzLpZVHFjHQt5mvLm1U03qMexpaxKqFIL362QV32SoPaZqmKQr3tdqFY2w==",
+             "dev": true,
+             "license": "Apache-2.0",
+             "dependencies": {
+                 "@eslint/object-schema": "^3.0.5",
+                 "debug": "^4.3.1",
+-                "minimatch": "^10.2.4"
++                "minimatch": "^11.0.5"
+             },
+             "engines": {
+                 "node": "^20.19.0 || ^22.13.0 || >=24"
+             }
+         },
++        "node_modules/@eslint/config-array/node_modules/minimatch": {
++            "version": "11.0.27",
++            "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.27.tgz",
++            "integrity": "sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==",
++            "dev": true,
++            "license": "BlueOak-1.0.0",
++            "dependencies": {
++                "@isaacs/nonrecursive-glob-match": "^1.1.13",
++                "brace-expansion": "^5.1.6"
++            },
++            "engines": {
++                "node": "20 || >=22"
++            },
++            "funding": {
++                "url": "https://github.com/sponsors/isaacs"
++            }
++        },
+         "node_modules/@eslint/config-helpers": {
+             "version": "0.7.0",
+             "resolved": "https://registry.npmjs.org/@eslint/config-helpers/-/config-helpers-0.7.0.tgz",
+@@ -517,6 +534,13 @@
+                 "url": "https://github.com/sponsors/nzakas"
+             }
+         },
++        "node_modules/@isaacs/nonrecursive-glob-match": {
++            "version": "1.1.13",
++            "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.13.tgz",
++            "integrity": "sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==",
++            "dev": true,
++            "license": "BlueOak-1.0.0"
++        },
+         "node_modules/@jridgewell/resolve-uri": {
+             "version": "3.1.2",
+             "resolved": "https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.2.tgz",
+@@ -570,9 +594,9 @@
+             "license": "MIT"
+         },
+         "node_modules/@oxc-project/types": {
+-            "version": "0.153.0",
+-            "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.153.0.tgz",
+-            "integrity": "sha512-jSNrRIyvPVLL5E1z/tS5zLAprosGz/FuI1PWwEOz59j3E4TTTzSpqKb/RDGqJhhW0QHYISGXxq582wGx6T11Tw==",
++            "version": "0.164.0",
++            "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.164.0.tgz",
++            "integrity": "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g==",
+             "dev": true,
+             "license": "MIT",
+             "peer": true,
+@@ -581,9 +605,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-android-arm-eabi": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.13.tgz",
+-            "integrity": "sha512-Vu/NICrgdRvUOeaJZIyB2FP63s6fO/4ud5l8dXmxDx9yDyn+mN0y+gsvsVviSli+T361Aqo0h46EuMoobrwawA==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.6.0.tgz",
++            "integrity": "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w==",
+             "cpu": [
+                 "arm"
+             ],
+@@ -599,9 +623,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-android-arm64": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.13.tgz",
+-            "integrity": "sha512-6LEoIrGy5vvCd2boNnv2soPSUZj/PRvhp8R/t9KlX+mIZxThIE/ZqxrGXxmuNX0FuvQFvLdZr7S4HrYpYBVhEQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.6.0.tgz",
++            "integrity": "sha512-Arp/Q73KCgnKzor/mYxJe7+Ev3d6aO+hdkK18DdILNRANJ+13MuE5GW6b1msPa56Glselr+WIIMIgvWswbGuMg==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -617,9 +641,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-darwin-arm64": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.13.tgz",
+-            "integrity": "sha512-CaJSRzlQ6Q+zkDMVA9OkVxBjVoPRCDEE3v0FSJ9kIQBgRjFApA3Si4ijhbNVUji7ZJt+PfO0e46qy4nPInHUPA==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.6.0.tgz",
++            "integrity": "sha512-kUcrlr6013TFzjkM4tcZfPFRERTn2RsGgrOjdxCCPrp1Qnx1DXN3fwAQDAtfO7i2KzpzcnVc90YSeI3/8KHGhQ==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -635,9 +659,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-darwin-x64": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.13.tgz",
+-            "integrity": "sha512-e4r340I5hxSzJkD3YJBxgzq/rJ3wwxwdLLb2FPt1Zpyem20nrQPT11DDEEkazwxaHumH8wpglsp/Ozgj/wT6mw==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.6.0.tgz",
++            "integrity": "sha512-3yNPT2FTwiEBdkevHdXKtP8a0Q6voIUrSQFPEoljKSPJYEUZybGKkWM1sOxbkpC7MxGKEfx7QjIZN0Fjd1KQWA==",
+             "cpu": [
+                 "x64"
+             ],
+@@ -653,9 +677,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-freebsd-x64": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.13.tgz",
+-            "integrity": "sha512-hoBWDZ4/K/mJKVMbsgUd1jfpA2DiOrJ54mpegObU9TBHBBrtX4FLIXJJQRDPZ/2Dn91GvPob+Z2hwKJzf4E5SQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.6.0.tgz",
++            "integrity": "sha512-76kz89+iJAc5BsCB9/l1+uD0/OcTAEs2sfYD5chqZzYI8Ndpt8omRYrh5PkXfx7ZGtdLj/0QAPOSvMEKiTnVYA==",
+             "cpu": [
+                 "x64"
+             ],
+@@ -671,9 +695,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-arm-gnueabihf": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.13.tgz",
+-            "integrity": "sha512-oF9fZu3vTWnTiVAkDFxU9PJLt1nh20K9RRpuHsR7ZnE2L7XookBbDBVLojCVSLGbvtSlxeUNnjAj6DbNsKyzbg==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.6.0.tgz",
++            "integrity": "sha512-8cKhSRoBx+lZlsSC2wLmxFYRZTdhFL9i2nbmX7X87yV3q0684LJuV/BGLXfegeLq5UDY4I4aaEiMkx3hRaZhlw==",
+             "cpu": [
+                 "arm"
+             ],
+@@ -689,9 +713,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-arm64-gnu": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.13.tgz",
+-            "integrity": "sha512-DTpb/+jMiqWMPgphn4ksW1zW+XLJ6dJJ9FMvnIk9I291LhCctMPhMYJrP5t9p6C9qa3KXadDdUEZHBaPh3kNxQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.6.0.tgz",
++            "integrity": "sha512-UqQU5+Sb1Pz69Owl0aOWPFy0d1n3HAKM5aVATw2nH3IpoZkfMi96p5vJRtjJxEPfPRaA3v5Kdku1ExbeM7lG0A==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -707,9 +731,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-arm64-musl": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.13.tgz",
+-            "integrity": "sha512-xU+Kvv9N2A3SY35zFh1FWWNjxbadE/BKeqnkXe7vScU4GZsw757BlVmDLITZEq8DPpk6m7uoDYkK7P+x/uU5Ow==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.6.0.tgz",
++            "integrity": "sha512-i1FzHA/zY03Ri01exOVOjfDEGn2agbJFWcVjUdr13dGHfoLk6L4O/sN/3eyBBhtFJkPamKYols5Z2fIFk7GonA==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -725,9 +749,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-ppc64-gnu": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.13.tgz",
+-            "integrity": "sha512-XMk/hnhh25oQ756Lclb1Q11h4ll0xC0Esa5w4Vzp+mAE2S3AGJgeM0SonrIgY8fHhjarb6hcoTuwoFG0VVP2ig==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.6.0.tgz",
++            "integrity": "sha512-2Yj9aJhXZUXjg832eLgdqx1MFqsLWLC0285bJOPDk8xywNaDMqUo+hDhglwDA0/sj25U0RzB7wGZBxbHGWKxug==",
+             "cpu": [
+                 "ppc64"
+             ],
+@@ -743,9 +767,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-s390x-gnu": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.13.tgz",
+-            "integrity": "sha512-U1BoTHYmlywE2n3HUWjzZ+8EQsKr+OwpxYuDWaubx42tUL8QSL7nOqRz/NVHanibbFP3M1Rxuprz/wNcbMKjqw==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.6.0.tgz",
++            "integrity": "sha512-t3ULUwmiMOnCY/g7FlqGJMbjiNZ0L0JcwD9LKQfo+UOVgC2EYStbptS7E0CkyquNAv1RuVISfLgjkLyNo9KIlw==",
+             "cpu": [
+                 "s390x"
+             ],
+@@ -761,9 +785,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-x64-gnu": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.13.tgz",
+-            "integrity": "sha512-J4cm80Pc6wEwV5AZ42o62sIQgDk+Y7R2s646jIwuvO+4V46QB58N4vVuMPWCBaNgursXLpmUWJV//WQAkPvHBQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.6.0.tgz",
++            "integrity": "sha512-Y9Re7e4aVfA/lfgVMbbMb9+D2d4kZzqnIz1EpfM38anIuz2fE1TkJt+143oXY7qvOk+lyVBxljBXWaWRdUZlCg==",
+             "cpu": [
+                 "x64"
+             ],
+@@ -779,9 +803,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-linux-x64-musl": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.13.tgz",
+-            "integrity": "sha512-W0euZS40U4V6JkmEnVCIX9mcsL6cbXQ4X8c2w+MMOIjFg68TXUW+u3RT+2e1t1pv9mg/EP3pDtK3POXdQ7Rxyw==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.6.0.tgz",
++            "integrity": "sha512-OxehJv+vK1JmD950aDJ60SdunzRWgXs3CEu0L7TSObEN9KLfK6ivszN2t7U+Yyd5oFK7ltkkfd3IAdio5triJw==",
+             "cpu": [
+                 "x64"
+             ],
+@@ -797,9 +821,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-openharmony-arm64": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.13.tgz",
+-            "integrity": "sha512-do/AF/4n9MRshia3a5aXoy8xM2c6mgfT6D7H/dY6my5z+hfCIR4ab7mk4IRj++nsEQpKy39kd0DQnDq+r692tw==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.6.0.tgz",
++            "integrity": "sha512-RaxEZO6i52uiwpySyPtHtt+5piyxCGuK+3wKiR79rYpEa8S0/4ckQ4589m8yhRZuRWuZo8JsmfhT/LDF8GbLCA==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -814,10 +838,28 @@
+                 "node": "^20.19.0 || >=22.12.0"
+             }
+         },
++        "node_modules/@rolldown/binding-wasm32-wasi": {
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.6.0.tgz",
++            "integrity": "sha512-YNbCfRtylAMEQkflmrQoUXmkmJ1lURu/Fm7SWHw3Pb3ZRhnFiOc4Ma+57/qHGF2tiQfOW/3J7gUk6xHpzw1Maw==",
++            "cpu": [
++                "wasm32"
++            ],
++            "dev": true,
++            "license": "MIT",
++            "optional": true,
++            "peer": true,
++            "dependencies": {
++                "@oxc-project/types": "0.164.0"
++            },
++            "engines": {
++                "node": "^20.19.0 || ^22.13.0 || >=23.5.0"
++            }
++        },
+         "node_modules/@rolldown/binding-win32-arm64-msvc": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.13.tgz",
+-            "integrity": "sha512-6FtUf2cJZobutJdxnGYX8z0vtbgqU0b2v8vfBhkXb9wp2MppMFtkunE+IaOntyi01rkIQoPW2GHABtfzsC0BRQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.6.0.tgz",
++            "integrity": "sha512-8sFFBSzh/1HOH31mK2lvjVKsWB/nWS8SpxV/WmaJEsvhr2xQ4umPknatY2vDVPlq/L8om65dGZyRDlnz5gwD1Q==",
+             "cpu": [
+                 "arm64"
+             ],
+@@ -833,9 +875,9 @@
+             }
+         },
+         "node_modules/@rolldown/binding-win32-x64-msvc": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.13.tgz",
+-            "integrity": "sha512-UKhFaZTeTcbKrb3iU82m17jVcPEAoqDkCN5MBqgPyZSwp/cQmib21crTS0DdH7T1B7wZRWEI89YQAOJMet5yhg==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.6.0.tgz",
++            "integrity": "sha512-LQWydeQypYkdXkFeOVqhzvqajAsiVGaUdwOSa4lojwYv17SNCpelIPhLeTiZt3suqe8SEk1toilbAw77g3pRAw==",
+             "cpu": [
+                 "x64"
+             ],
+@@ -851,9 +893,9 @@
+             }
+         },
+         "node_modules/@rolldown/pluginutils": {
+-            "version": "1.0.1",
+-            "resolved": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz",
+-            "integrity": "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==",
++            "version": "1.1.2",
++            "resolved": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.2.tgz",
++            "integrity": "sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==",
+             "dev": true,
+             "license": "MIT",
+             "peer": true
+@@ -1410,9 +1452,9 @@
+             }
+         },
+         "node_modules/brace-expansion": {
+-            "version": "5.0.12",
+-            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz",
+-            "integrity": "sha512-YovQ3rzhaLMIrDjNDMkNS01tea93qhEhG5xy8f6+R0l+dw3Ki+5sCoIoI942iuLZTHWogWktgwVDhU09iNEimQ==",
++            "version": "5.1.6",
++            "resolved": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.6.tgz",
++            "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
+             "dev": true,
+             "license": "MIT",
+             "dependencies": {
+@@ -1447,9 +1489,9 @@
+             }
+         },
+         "node_modules/cross-spawn": {
+-            "version": "7.0.6",
+-            "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+-            "integrity": "sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==",
++            "version": "7.1.2",
++            "resolved": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
++            "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
+             "dev": true,
+             "license": "MIT",
+             "dependencies": {
+@@ -1533,9 +1575,9 @@
+             }
+         },
+         "node_modules/entities": {
+-            "version": "8.1.0",
+-            "resolved": "https://registry.npmjs.org/entities/-/entities-8.1.0.tgz",
+-            "integrity": "sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==",
++            "version": "9.0.0",
++            "resolved": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
++            "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
+             "dev": true,
+             "license": "BSD-2-Clause",
+             "engines": {
+@@ -2423,6 +2465,25 @@
+                 "node": "^10 || ^12 || ^13.7 || ^14 || >=15.0.1"
+             }
+         },
++        "node_modules/napi-windows-process-start-time": {
++            "version": "0.1.0",
++            "resolved": "https://registry.npmjs.org/napi-windows-process-start-time/-/napi-windows-process-start-time-0.1.0.tgz",
++            "integrity": "sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==",
++            "cpu": [
++                "x64",
++                "arm64"
++            ],
++            "dev": true,
++            "license": "MIT",
++            "optional": true,
++            "os": [
++                "win32"
++            ],
++            "peer": true,
++            "engines": {
++                "node": ">=20"
++            }
++        },
+         "node_modules/natural-compare": {
+             "version": "1.4.0",
+             "resolved": "https://registry.npmjs.org/natural-compare/-/natural-compare-1.4.0.tgz",
+@@ -2495,13 +2556,13 @@
+             }
+         },
+         "node_modules/parse5": {
+-            "version": "8.0.1",
+-            "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.0.1.tgz",
+-            "integrity": "sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==",
++            "version": "8.1.1",
++            "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
++            "integrity": "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==",
+             "dev": true,
+             "license": "MIT",
+             "dependencies": {
+-                "entities": "^8.0.0"
++                "entities": "^9.0.0"
+             },
+             "funding": {
+                 "url": "https://github.com/inikulin/parse5?sponsor=1"
+@@ -2562,9 +2623,9 @@
+             }
+         },
+         "node_modules/postcss": {
+-            "version": "8.5.29",
+-            "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.29.tgz",
+-            "integrity": "sha512-49cGhUbXj8Qenv0iTMxA1cFBzxXoctpC9Ujd77t1WcbJIr6nF/eI7g/8MgxrYldFRuAXvja7xQRwavoW7kgrxQ==",
++            "version": "8.5.35",
++            "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
++            "integrity": "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==",
+             "dev": true,
+             "funding": [
+                 {
+@@ -2583,9 +2644,9 @@
+             "license": "MIT",
+             "peer": true,
+             "dependencies": {
+-                "nanoid": "^3.3.19",
++                "nanoid": "^3.3.20",
+                 "picocolors": "^1.1.1",
+-                "source-map-js": "^1.2.2"
++                "source-map-js": "^1.3.0"
+             },
+             "engines": {
+                 "node": "^10 || ^12 || >=14"
+@@ -2658,14 +2719,14 @@
+             }
+         },
+         "node_modules/rolldown": {
+-            "version": "1.2.13",
+-            "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.13.tgz",
+-            "integrity": "sha512-/5apOkwWxtACcQtZ5WlrAsKS4JwXVThQPJZ3RqIruRY9UG9M8e0VlXN068xum/JRKA4aIUoJ13ghe/kGCvidiQ==",
++            "version": "1.6.0",
++            "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.6.0.tgz",
++            "integrity": "sha512-H0C5vEUKNnSf+RE2ZAx4VHMOX8taWVXwTaQTXVvluKxJyew/IBeyK+WzAIobk4CkV7RGkxb43SVnggpsk4O3MQ==",
+             "dev": true,
+             "license": "MIT",
+             "peer": true,
+             "dependencies": {
+-                "@oxc-project/types": "=0.153.0",
++                "@oxc-project/types": "=0.164.0",
+                 "@rolldown/pluginutils": "^1.0.0"
+             },
+             "bin": {
+@@ -2675,21 +2736,22 @@
+                 "node": "^20.19.0 || >=22.12.0"
+             },
+             "optionalDependencies": {
+-                "@rolldown/binding-android-arm-eabi": "1.2.13",
+-                "@rolldown/binding-android-arm64": "1.2.13",
+-                "@rolldown/binding-darwin-arm64": "1.2.13",
+-                "@rolldown/binding-darwin-x64": "1.2.13",
+-                "@rolldown/binding-freebsd-x64": "1.2.13",
+-                "@rolldown/binding-linux-arm-gnueabihf": "1.2.13",
+-                "@rolldown/binding-linux-arm64-gnu": "1.2.13",
+-                "@rolldown/binding-linux-arm64-musl": "1.2.13",
+-                "@rolldown/binding-linux-ppc64-gnu": "1.2.13",
+-                "@rolldown/binding-linux-s390x-gnu": "1.2.13",
+-                "@rolldown/binding-linux-x64-gnu": "1.2.13",
+-                "@rolldown/binding-linux-x64-musl": "1.2.13",
+-                "@rolldown/binding-openharmony-arm64": "1.2.13",
+-                "@rolldown/binding-win32-arm64-msvc": "1.2.13",
+-                "@rolldown/binding-win32-x64-msvc": "1.2.13"
++                "@rolldown/binding-android-arm-eabi": "1.6.0",
++                "@rolldown/binding-android-arm64": "1.6.0",
++                "@rolldown/binding-darwin-arm64": "1.6.0",
++                "@rolldown/binding-darwin-x64": "1.6.0",
++                "@rolldown/binding-freebsd-x64": "1.6.0",
++                "@rolldown/binding-linux-arm-gnueabihf": "1.6.0",
++                "@rolldown/binding-linux-arm64-gnu": "1.6.0",
++                "@rolldown/binding-linux-arm64-musl": "1.6.0",
++                "@rolldown/binding-linux-ppc64-gnu": "1.6.0",
++                "@rolldown/binding-linux-s390x-gnu": "1.6.0",
++                "@rolldown/binding-linux-x64-gnu": "1.6.0",
++                "@rolldown/binding-linux-x64-musl": "1.6.0",
++                "@rolldown/binding-openharmony-arm64": "1.6.0",
++                "@rolldown/binding-wasm32-wasi": "1.6.0",
++                "@rolldown/binding-win32-arm64-msvc": "1.6.0",
++                "@rolldown/binding-win32-x64-msvc": "1.6.0"
+             }
+         },
+         "node_modules/saxes": {
+@@ -2729,13 +2791,13 @@
+             }
+         },
+         "node_modules/source-map-js": {
+-            "version": "1.2.2",
+-            "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+-            "integrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==",
++            "version": "1.3.0",
++            "resolved": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.3.0.tgz",
++            "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+             "dev": true,
+             "license": "BSD-3-Clause",
+             "engines": {
+-                "node": ">=0.10.0"
++                "node": ">=6.0.0"
+             }
+         },
+         "node_modules/std-env": {
+@@ -2887,9 +2949,9 @@
+             }
+         },
+         "node_modules/undici": {
+-            "version": "8.11.2",
+-            "resolved": "https://registry.npmjs.org/undici/-/undici-8.11.2.tgz",
+-            "integrity": "sha512-u4UB2/IrKdU6lFxumHmmo1a3fCQO5tzQllRorfoRS63txhrB7xTpSn1PftwC4qEHkOaqP95fCWW4lJzwErwzhQ==",
++            "version": "8.14.1",
++            "resolved": "https://registry.npmjs.org/undici/-/undici-8.14.1.tgz",
++            "integrity": "sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==",
+             "dev": true,
+             "license": "MIT",
+             "engines": {
+@@ -2907,17 +2969,17 @@
+             }
+         },
+         "node_modules/vite": {
+-            "version": "8.3.4",
+-            "resolved": "https://registry.npmjs.org/vite/-/vite-8.3.4.tgz",
+-            "integrity": "sha512-IftLE8phJhdNRIGNEV4JCCvfNScoZQVfcXaN8TQropWGJtOHcu+iAB9pHcuGvmEb/kddw0LBe/jS8ztdC6xdiQ==",
++            "version": "8.4.6",
++            "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.6.tgz",
++            "integrity": "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw==",
+             "dev": true,
+             "license": "MIT",
+             "peer": true,
+             "dependencies": {
+                 "lightningcss": "^1.33.0",
+                 "picomatch": "^4.0.7",
+-                "postcss": "^8.5.29",
+-                "rolldown": "~1.2.12",
++                "postcss": "^8.5.35",
++                "rolldown": "~1.6.0",
+                 "tinyglobby": "^0.2.17"
+             },
+             "bin": {
+@@ -2930,11 +2992,12 @@
+                 "url": "https://github.com/vitejs/vite?sponsor=1"
+             },
+             "optionalDependencies": {
+-                "fsevents": "~2.3.3"
++                "fsevents": "~2.3.3",
++                "napi-windows-process-start-time": "^0.1.0"
+             },
+             "peerDependencies": {
+                 "@types/node": "^20.19.0 || >=22.12.0",
+-                "@vitejs/devtools": "^0.7.1",
++                "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0",
+                 "esbuild": "^0.27.0 || ^0.28.0",
+                 "jiti": ">=1.21.0",
+                 "less": "^4.0.0",
+diff --git a/package.json b/package.json
+index 4028a71..f70b30f 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+     "name": "french-companies-explorer-qa",
+-    "version": "2.1.0",
++    "version": "2.1.1",
+     "private": true,
+     "description": "Application d'entraînement QA : recherche d'entreprises françaises via l'API Recherche d'Entreprises (data.gouv.fr).",
+     "type": "module",
+diff --git a/src/app.js b/src/app.js
+index 111b20b..b722426 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -2,7 +2,7 @@
+ import { API, DEMO_QUERIES, LANGS, LIMITS, STORAGE_KEYS } from "./config.js";
+ import { toSnapshot } from "./core/company.js";
+ import { addToCompare } from "./core/compare.js";
+-import { criteriaDefaults } from "./core/criteria.js";
++import { criteriaDefaults, hasPerson } from "./core/criteria.js";
+ import { createTranslator } from "./core/i18n.js";
+ import { createRateLimiter, createSleep } from "./core/rate-limiter.js";
+ import {
+@@ -123,6 +123,10 @@ export function init(options) {
+         initial.history = retained;
+         storage.write(STORAGE_KEYS.history, retained);
+     }
++    // Anomalie #28 : les listes sont relues sans nom de dirigeant ; on réécrit aussi celles enregistrées par une version antérieure.
++    for (const key of /** @type {const} */ (["history", "saved"])) {
++        if (storage.read(STORAGE_KEYS[key], v => Array.isArray(v) && v.some(hasPerson))) storage.write(STORAGE_KEYS[key], initial[key]);
++    }
+     const store = createStore(initial);
+     const sessionBackend = options.sessionBackend !== undefined ? options.sessionBackend : safeBackend(() => win.sessionStorage);
+ 
+diff --git a/src/config.js b/src/config.js
+index 61595ff..806047a 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -6,7 +6,7 @@
+  * `include` uniquement avec `minimal=true`, recherche SIREN/SIRET => filtres ignorés.
+  */
+ 
+-export const APP_VERSION = "2.1.0";
++export const APP_VERSION = "2.1.1";
+ 
+ export const API = Object.freeze({
+     search: "https://recherche-entreprises.api.gouv.fr/search",
+diff --git a/src/core/cache-strategy.js b/src/core/cache-strategy.js
+index e4f04a4..0699ed8 100644
+--- a/src/core/cache-strategy.js
++++ b/src/core/cache-strategy.js
+@@ -2,10 +2,32 @@
+ /**
+  * Logique pure du service worker (sw.js reste une coquille mince).
+  */
++import { minimizeRawCompany } from "./privacy.js";
+ 
+ export const API_HOSTS = Object.freeze(["recherche-entreprises.api.gouv.fr", "geo.api.gouv.fr"]);
+ export const API_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+ 
++/**
++ * Une requête est la clé de son entrée de cache : celles dont l'URL désigne une personne ou une position ne sont jamais
++ * mises en cache. Les suggestions (`minimal=true`) non plus : leur réponse réduite ne permet pas d'appliquer la minimisation à coup sûr.
++ * @param {URL} url
++ */
++function isCacheableApiUrl(url) {
++    const p = url.searchParams;
++    return !(p.has("nom_personne") || p.has("prenoms_personne") || p.has("lat") || p.has("long") || p.get("minimal") === "true");
++}
++
++/**
++ * Clé de cache de l'interface : une navigation est enregistrée sans ses paramètres (recherche, dirigeant, position…).
++ * @param {{ mode?: string, url: string }} request
++ * @returns {string}
++ */
++export function shellCacheKey(request) {
++    if (request.mode !== "navigate") return request.url;
++    const url = new URL(request.url);
++    return url.origin + url.pathname;
++}
++
+ /**
+  * @param {{ method: string, url: string }} request
+  * @param {string} scopeOrigin
+@@ -20,7 +42,7 @@ export function strategyFor(request, scopeOrigin) {
+         return "bypass";
+     }
+     if (url.origin === scopeOrigin) return url.pathname.endsWith("/version.json") ? "bypass" : "shell";
+-    if (API_HOSTS.includes(url.hostname)) return "api";
++    if (API_HOSTS.includes(url.hostname)) return isCacheableApiUrl(url) ? "api" : "bypass";
+     return "bypass";
+ }
+ 
+@@ -34,14 +56,12 @@ export function isFresh(storedAt, now, maxAge = API_CACHE_MAX_AGE_MS) {
+ }
+ 
+ /**
+- * Retire les données personnelles (dirigeants) avant mise en cache d'une réponse API.
++ * Retire les données personnelles (dirigeants, identité des personnes physiques) avant mise en cache d'une réponse API.
+  * @param {any} payload
+  */
+ export function stripPersonalData(payload) {
+     if (!payload || typeof payload !== "object") return payload;
+     const clone = structuredClone(payload);
+-    if (Array.isArray(clone.results)) {
+-        for (const r of clone.results) if (r && typeof r === "object") delete r.dirigeants;
+-    }
++    if (Array.isArray(clone.results)) clone.results = clone.results.map(minimizeRawCompany);
+     return clone;
+ }
+diff --git a/src/core/company.js b/src/core/company.js
+index ee8ad5c..620c9ea 100644
+--- a/src/core/company.js
++++ b/src/core/company.js
+@@ -167,7 +167,8 @@ export function normalizeCompany(raw) {
+         vat: apiVat || computeVatNumber(siren),
+         vatComputed: !apiVat && Boolean(siren),
+         diffusion: str(x.statut_diffusion, 1).toUpperCase(),
+-        minimized: ""
++        // Marqueur posé par le cache hors ligne (minimizeRawCompany), jamais par l'API.
++        minimized: ["ei", "partial"].includes(x.fce_minimized) ? x.fce_minimized : ""
+     };
+ }
+ 
+diff --git a/src/core/criteria.js b/src/core/criteria.js
+index 438595f..e2322a3 100644
+--- a/src/core/criteria.js
++++ b/src/core/criteria.js
+@@ -217,6 +217,25 @@ export function searchIdentity(input) {
+     ].join("|");
+ }
+ 
++/**
++ * Critères enregistrables : sans le nom ni les prénoms du dirigeant recherché (données personnelles, anomalie #28).
++ * @template {object} T
++ * @param {T} c
++ * @returns {T}
++ */
++export function withoutPerson(c) {
++    return { ...c, personName: "", personFirstNames: "" };
++}
++
++/**
++ * Indique si des critères visent une personne physique.
++ * @param {any} c
++ * @returns {boolean}
++ */
++export function hasPerson(c) {
++    return Boolean(c?.personName || c?.personFirstNames);
++}
++
+ /**
+  * @param {SearchCriteria} c
+  * @returns {boolean}
+diff --git a/src/core/csv.js b/src/core/csv.js
+index 129d098..68a11be 100644
+--- a/src/core/csv.js
++++ b/src/core/csv.js
+@@ -2,9 +2,11 @@
+ /**
+  * Protection contre l'injection de formules (OWASP « CSV Injection ») :
+  * toute cellule commençant par = + - @ tabulation ou retour chariot est préfixée d'une apostrophe.
++ * Un nombre (type number) ne peut pas porter de formule : il reste intact, même négatif (anomalie #30).
+  * @param {unknown} value
+  */
+ export function neutralizeCsvFormula(value) {
++    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+     const text = String(value ?? "");
+     return /^[\s]*[=+\-@]/.test(text) || /^[\t\r]/.test(text) ? `'${text}` : text;
+ }
+diff --git a/src/core/privacy.js b/src/core/privacy.js
+index e947678..43ec561 100644
+--- a/src/core/privacy.js
++++ b/src/core/privacy.js
+@@ -41,10 +41,59 @@ export function minimizationReason(c, minimizeIndividuals) {
+  */
+ export function minimizeSnapshot(snapshot, minimizeIndividuals) {
+     const reason = minimizationReason(snapshot, minimizeIndividuals);
+-    if (!reason) return { ...snapshot, minimized: "" };
++    if (!reason) return { ...snapshot, minimized: snapshot.minimized || "" };
+     return { ...snapshot, name: "", address: "", postalCode: "", siret: "", latitude: null, longitude: null, minimized: reason };
+ }
+ 
++/** Champs d'une unité légale brute conservés en cache quand elle doit être minimisée (liste blanche). */
++const RAW_COMPANY_FIELDS = [
++    "siren",
++    "activite_principale",
++    "libelle_activite_principale",
++    "section_activite_principale",
++    "etat_administratif",
++    "date_creation",
++    "nature_juridique",
++    "categorie_entreprise",
++    "tranche_effectif_salarie",
++    "nombre_etablissements",
++    "nombre_etablissements_ouverts",
++    "statut_diffusion",
++    "complements"
++];
++const RAW_PLACE_FIELDS = ["libelle_commune", "departement", "region", "etat_administratif", "activite_principale", "est_siege"];
++
++/**
++ * @param {any} source
++ * @param {string[]} fields
++ */
++function pick(source, fields) {
++    if (!source || typeof source !== "object") return {};
++    return Object.fromEntries(fields.filter(f => f in source).map(f => [f, source[f]]));
++}
++
++/**
++ * Prépare un résultat brut de l'API pour le cache hors ligne (anomalie #29).
++ * Les dirigeants sont toujours retirés. Entrepreneurs individuels et diffusion partielle : liste blanche de champs,
++ * sans nom, adresse, SIRET ni coordonnées. Le service worker n'a pas accès aux préférences : la règle s'applique toujours.
++ * @param {any} raw
++ */
++export function minimizeRawCompany(raw) {
++    if (!raw || typeof raw !== "object") return raw;
++    const rest = { ...raw };
++    delete rest.dirigeants;
++    const labels = raw.complements?.est_entrepreneur_individuel === true ? ["est_entrepreneur_individuel"] : [];
++    const reason = minimizationReason({ diffusion: raw.statut_diffusion, legal: String(raw.nature_juridique ?? ""), labels }, true);
++    if (!reason) return rest;
++    const places = Array.isArray(raw.matching_etablissements) ? raw.matching_etablissements : [];
++    return {
++        ...pick(raw, RAW_COMPANY_FIELDS),
++        siege: pick(raw.siege, RAW_PLACE_FIELDS),
++        matching_etablissements: places.map(p => pick(p, RAW_PLACE_FIELDS)),
++        fce_minimized: reason
++    };
++}
++
+ /**
+  * Supprime les entrées d'historique plus anciennes que la durée de conservation.
+  * Une entrée sans date valide est considérée comme expirée dès qu'une durée est fixée (principe de prudence).
+diff --git a/src/core/schema.js b/src/core/schema.js
+index 481b350..c29f375 100644
+--- a/src/core/schema.js
++++ b/src/core/schema.js
+@@ -4,7 +4,7 @@
+  * Le stockage est partagé par toutes les pages de l'origine *.github.io : tout est considéré non fiable.
+  */
+ import { LANGS, LIMITS, RETENTION_OPTIONS } from "../config.js";
+-import { sanitizeCriteria } from "./criteria.js";
++import { sanitizeCriteria, withoutPerson } from "./criteria.js";
+ import { WATCHED_FIELDS } from "./diff.js";
+ 
+ /**
+@@ -109,7 +109,7 @@ export function sanitizeMetaMap(o) {
+ /** @param {any} o */
+ export function sanitizeHistoryEntry(o) {
+     if (!isObj(o)) return null;
+-    const c = sanitizeCriteria(o);
++    const c = withoutPerson(sanitizeCriteria(o));
+     if (!c.query) return null;
+     return { ...c, at: isoOrEmpty(o.at) };
+ }
+@@ -117,7 +117,7 @@ export function sanitizeHistoryEntry(o) {
+ /** @param {any} o */
+ export function sanitizeSavedSearch(o) {
+     if (!isObj(o)) return null;
+-    const c = sanitizeCriteria(o);
++    const c = withoutPerson(sanitizeCriteria(o));
+     const name = str(o.name, LIMITS.savedNameMax).trim();
+     const id = str(o.id, 64);
+     if (!c.query || !name || !/^[\w-]{1,64}$/.test(id)) return null;
+diff --git a/src/locales/en.js b/src/locales/en.js
+index bbfe10e..23a6028 100644
+--- a/src/locales/en.js
++++ b/src/locales/en.js
+@@ -333,6 +333,7 @@ export const en = {
+     "save.empty": "The search name cannot be empty.",
+     "save.done": "Search saved.",
+     "save.updated": "Saved search updated.",
++    "save.personOmitted": "The director's name is not stored.",
+ 
+     "share.copied": "Link copied.",
+     "share.failed": "Copy failed: copy the address from the browser bar.",
+diff --git a/src/locales/fr.js b/src/locales/fr.js
+index c620f80..d793733 100644
+--- a/src/locales/fr.js
++++ b/src/locales/fr.js
+@@ -339,6 +339,7 @@ export const fr = {
+     "save.empty": "Le nom de la recherche ne peut pas être vide.",
+     "save.done": "Recherche sauvegardée.",
+     "save.updated": "Recherche sauvegardée mise à jour.",
++    "save.personOmitted": "Le nom du dirigeant n’est pas enregistré.",
+ 
+     "share.copied": "Lien copié.",
+     "share.failed": "Copie impossible : copie l’adresse depuis la barre du navigateur.",
+diff --git a/src/ui/render.js b/src/ui/render.js
+index ef34e37..fcc4455 100644
+--- a/src/ui/render.js
++++ b/src/ui/render.js
+@@ -133,7 +133,7 @@ export function companyCard(ctx, c, opts) {
+         h(
+             "div",
+             { class: "company-top" },
+-            h("div", {}, statusBadge(ctx, c.status), h("h3", {}, c.name || ctx.t("common.noName")), h("p", { class: "muted" }, `SIREN ${c.siren}`)),
++            h("div", {}, statusBadge(ctx, c.status), h("h3", {}, displayName(ctx, c)), h("p", { class: "muted" }, `SIREN ${c.siren}`)),
+             fav
+         ),
+         h(
+@@ -208,7 +208,7 @@ export function companyTable(ctx, list, opts) {
+                         h(
+                             "button",
+                             { type: "button", class: "link-button", "data-detail": c.siren, onclick: () => opts.onDetail(c.siren) },
+-                            c.name || ctx.t("common.noName")
++                            displayName(ctx, c)
+                         )
+                     ),
+                     h("td", {}, c.siren),
+diff --git a/src/ui/views/favorites.js b/src/ui/views/favorites.js
+index 0420d60..e173b65 100644
+--- a/src/ui/views/favorites.js
++++ b/src/ui/views/favorites.js
+@@ -193,6 +193,8 @@ export function createFavoritesView(ctx) {
+                     missing += 1;
+                     continue;
+                 }
++                // Hors ligne, le cache peut servir une version minimisée : ne pas écraser un nom enregistré par choix de l'utilisateur.
++                if (company.minimized && !store.get().favorites.find(f => f.siren === siren)?.minimized) continue;
+                 ctx.cacheCompanies([company]);
+                 const fresh = ctx.storedSnapshot(company);
+                 store.set({
+diff --git a/src/ui/views/search.js b/src/ui/views/search.js
+index ea6b770..e570257 100644
+--- a/src/ui/views/search.js
++++ b/src/ui/views/search.js
+@@ -1,7 +1,16 @@
+ // @ts-check
+ import { CATEGORY_VALUES, FILTER_LABEL_KEYS, LEGAL_FORMS, LIMITS, SECTIONS, WORKFORCE } from "../../config.js";
+ import { groupCount, limitBuckets } from "../../core/aggregate.js";
+-import { countActiveFilters, criteriaDefaults, hasActiveFilters, sanitizeCriteria, searchIdentity, validateCriteria } from "../../core/criteria.js";
++import {
++    countActiveFilters,
++    criteriaDefaults,
++    hasActiveFilters,
++    hasPerson,
++    sanitizeCriteria,
++    searchIdentity,
++    validateCriteria,
++    withoutPerson
++} from "../../core/criteria.js";
+ import { addHistoryEntry, upsertSavedSearch } from "../../core/history.js";
+ import { applyRetention } from "../../core/privacy.js";
+ import { detectQueryType, isIdentifierQuery } from "../../core/query.js";
+@@ -441,7 +450,7 @@ export function createSearchView(ctx) {
+ 
+     /** @param {SearchCriteria} c */
+     function recordHistory(c) {
+-        const history = addHistoryEntry(store.get().history, { ...c, at: ctx.clock.iso() }, LIMITS.historyMax);
++        const history = addHistoryEntry(store.get().history, { ...withoutPerson(c), at: ctx.clock.iso() }, LIMITS.historyMax);
+         store.set({ history: applyRetention(history, ctx.clock.now(), store.get().prefs.retentionDays) });
+         ctx.persist("history");
+     }
+@@ -522,13 +531,14 @@ export function createSearchView(ctx) {
+         const c = readForm();
+         const { list, updated } = upsertSavedSearch(
+             store.get().saved,
+-            { ...c, id: ctx.ids.next(), name: name.slice(0, LIMITS.savedNameMax), createdAt: ctx.clock.iso() },
++            { ...withoutPerson(c), id: ctx.ids.next(), name: name.slice(0, LIMITS.savedNameMax), createdAt: ctx.clock.iso() },
+             LIMITS.savedMax
+         );
+         store.set({ saved: list });
+         ctx.persist("saved");
+         /** @type {HTMLDialogElement} */ ($("#saveSearchDialog")).close();
+-        ctx.toast(ctx.t(updated ? "save.updated" : "save.done"));
++        const done = ctx.t(updated ? "save.updated" : "save.done");
++        ctx.toast(hasPerson(c) ? `${done} ${ctx.t("save.personOmitted")}` : done);
+     }
+ 
+     async function share() {
+diff --git a/sw.js b/sw.js
+index a420b27..e9f5132 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,9 +1,10 @@
+ // Service worker (module) — coquille mince, logique testée dans src/core/cache-strategy.js.
+-import { isFresh, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
++import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
+ 
+-const VERSION = "2.1.0";
++const VERSION = "2.1.1";
+ const SHELL_CACHE = `fce-shell-${VERSION}`;
+-const API_CACHE = "fce-api-v1";
++// v2 : les réponses mises en cache par la 2.1.0 contenaient des données non minimisées (anomalie #29).
++const API_CACHE = "fce-api-v2";
+ const SHELL = ["./", "./index.html", "./styles.css", "./src/main.js", "./manifest.webmanifest", "./assets/icons/icon.svg"];
+ 
+ self.addEventListener("install", event => {
+@@ -24,7 +25,7 @@ self.addEventListener("activate", event => {
+     event.waitUntil(
+         caches
+             .keys()
+-            .then(keys => Promise.all(keys.filter(k => k.startsWith("fce-shell-") && k !== SHELL_CACHE).map(k => caches.delete(k))))
++            .then(keys => Promise.all(keys.filter(k => k.startsWith("fce-") && k !== SHELL_CACHE && k !== API_CACHE).map(k => caches.delete(k))))
+             .then(purgeExpiredApiResponses)
+             .then(() => self.clients.claim())
+     );
+@@ -37,10 +38,11 @@ self.addEventListener("message", event => {
+ 
+ async function shell(request) {
+     const cache = await caches.open(SHELL_CACHE);
+-    const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
++    const key = shellCacheKey(request);
++    const cached = await cache.match(key);
+     const network = fetch(request)
+         .then(response => {
+-            if (response.ok) cache.put(request, response.clone());
++            if (response.ok) cache.put(key, response.clone());
+             return response;
+         })
+         .catch(() => cached || caches.match("./index.html"));
+diff --git a/tests/integration/privacy.test.js b/tests/integration/privacy.test.js
+index 381fb16..98799ef 100644
+--- a/tests/integration/privacy.test.js
++++ b/tests/integration/privacy.test.js
+@@ -83,7 +83,7 @@ describe("page Confidentialité (N-16)", () => {
+     it("efface tout après confirmation explicite, y compris session, v1 et caches, sans toucher aux autres applications", async () => {
+         const deleted = [];
+         app = mountApp({ path: "?q=paris" });
+-        app.win.caches = { keys: async () => ["fce-api-v1", "fce-shell-2.1.0", "autre"], delete: async n => (deleted.push(n), true) };
++        app.win.caches = { keys: async () => ["fce-api-v2", "fce-shell-2.1.1", "autre"], delete: async n => (deleted.push(n), true) };
+         await settle();
+         app.click("[data-testid=company-card-900000001] [data-fav]");
+         app.win.localStorage.setItem("fce_history", "[]");
+@@ -102,7 +102,7 @@ describe("page Confidentialité (N-16)", () => {
+         expect(remaining).toEqual([]);
+         expect(app.win.localStorage.getItem("autre-app")).toBe("conserve");
+         expect(app.win.sessionStorage.getItem("fce:qa")).toBeNull();
+-        expect(deleted).toEqual(["fce-api-v1", "fce-shell-2.1.0"]);
++        expect(deleted).toEqual(["fce-api-v2", "fce-shell-2.1.1"]);
+         expect(app.text("[data-testid=privacy-status]")).toMatch(/effacées \(\d+ entrée\(s\) de stockage, 2 cache\(s\)\)/);
+         expect(app.text("[data-testid=privacy-count-favorites]")).toBe("0");
+         app.click("#mainNav [data-route=favorites]");
+@@ -220,3 +220,77 @@ describe("Labo QA : stockage simulé", () => {
+         expect(app.text("[data-testid=privacy-count-favorites]")).toBe("1");
+     });
+ });
++
++describe("nom de dirigeant recherché (#28)", () => {
++    const PERSON = { personName: "TESTEUR", personFirstNames: "Alice" };
++
++    it("regression: #28 filtre la recherche mais n'est enregistré ni dans l'historique ni dans les recherches sauvegardées", async () => {
++        app = mountApp({ path: "?view=search" });
++        app.type("#queryInput", "paris");
++        app.type("[data-testid=filter-person]", PERSON.personName);
++        app.type("[data-testid=filter-person-first-names]", PERSON.personFirstNames);
++        app.submit("#searchForm");
++        await settle();
++        expect(app.calls.at(-1)).toContain("nom_personne=TESTEUR");
++        expect(app.win.location.search).toContain("person=TESTEUR");
++        app.click("#saveSearchBtn");
++        app.click("[data-testid=save-search-confirm]");
++        expect(app.text("#toast")).toBe("Recherche sauvegardée. Le nom du dirigeant n’est pas enregistré.");
++        expect(app.stored("history")[0]).toMatchObject({ query: "paris", personName: "", personFirstNames: "" });
++        expect(app.stored("saved-searches")[0]).toMatchObject({ query: "paris", personName: "", personFirstNames: "" });
++        expect(JSON.stringify({ ...app.win.localStorage })).not.toMatch(/TESTEUR|Alice/);
++    });
++
++    it("regression: #28 efface au chargement les noms enregistrés par une version antérieure", () => {
++        const at = new Date(NOW - DAY).toISOString();
++        app = mountApp({
++            storage: {
++                "fce:v2:migrated": "x",
++                "fce:v2:history": JSON.stringify([{ query: "paris", at, ...PERSON }]),
++                "fce:v2:saved-searches": JSON.stringify([{ id: "a", name: "Ma recherche", query: "paris", ...PERSON }])
++            }
++        });
++        expect(app.stored("history")).toHaveLength(1);
++        expect(app.stored("saved-searches")).toHaveLength(1);
++        expect(JSON.stringify({ ...app.win.localStorage })).not.toMatch(/TESTEUR|Alice/);
++    });
++});
++
++describe("cache hors ligne minimisé (#29)", () => {
++    it("regression: #29 l'actualisation hors ligne n'écrase pas un nom enregistré par choix", async () => {
++        const { stripPersonalData } = await import("../../src/core/cache-strategy.js");
++        const { respondWithFixtures } = await import("../../src/qa-lab/fixtures.js");
++        let offline = false;
++        app = mountApp({
++            path: "?q=cafe",
++            storage: { "fce:v2:migrated": "x", "fce:v2:prefs": JSON.stringify({ minimizePersonal: false }) },
++            transport: async url => {
++                const { status, body } = respondWithFixtures(url);
++                return new Response(JSON.stringify(offline ? stripPersonalData(body) : body), { status });
++            }
++        });
++        await settle();
++        app.click("[data-testid=company-card-900000043] [data-fav]");
++        offline = true;
++        app.click("#mainNav [data-route=favorites]");
++        app.click("[data-testid=favorite-card-900000043] [data-testid=favorite-refresh]");
++        await until(() => app.text("#favoritesStatus").startsWith("0 actualisé"));
++        expect(app.stored("favorites")[0]).toMatchObject({ name: "CAFÉ DES ASSERTIONS", changes: [] });
++        app.click("[data-testid=favorite-card-900000043] [data-open]");
++        await settle();
++        expect(app.text(".detail-title")).toBe("CAFÉ DES ASSERTIONS");
++    });
++
++    it("regression: #29 affiche une mention neutre dans les cartes et le tableau servis par le cache", async () => {
++        const { stripPersonalData } = await import("../../src/core/cache-strategy.js");
++        const { respondWithFixtures } = await import("../../src/qa-lab/fixtures.js");
++        app = mountApp({
++            path: "?q=cafe",
++            transport: async url => new Response(JSON.stringify(stripPersonalData(respondWithFixtures(url).body)), { status: 200 })
++        });
++        await settle();
++        expect(app.text("[data-testid=company-card-900000043] h3")).toBe("Entrepreneur individuel (SIREN 900000043)");
++        app.click("[data-testid=view-toggle]");
++        expect(app.text("[data-testid=results-table]")).toContain("Entrepreneur individuel (SIREN 900000043)");
++    });
++});
+diff --git a/tests/unit/csv-export.test.js b/tests/unit/csv-export.test.js
+index e7ba2bc..b3f7c50 100644
+--- a/tests/unit/csv-export.test.js
++++ b/tests/unit/csv-export.test.js
+@@ -17,7 +17,10 @@ describe("csv", () => {
+         ["Renault", "Renault"],
+         [null, ""],
+         [undefined, ""],
+-        [42, "42"]
++        [42, "42"],
++        [-5000, "-5000"],
++        ["-5000", "'-5000"],
++        [-Infinity, "'-Infinity"]
+     ])("neutralise %j", (input, expected) => expect(neutralizeCsvFormula(input)).toBe(expected));
+     it("échappe guillemets, séparateurs et retours à la ligne", () => {
+         expect(csvEscape('Dit "bonjour"; ok\nfin')).toBe('"Dit ""bonjour""; ok\nfin"');
+@@ -49,6 +52,10 @@ describe("export", () => {
+         const csv = buildCsv([normalizeCompany(FIXTURE_COMPANIES[8])], ["siren", "name", "status"], { t });
+         expect(csv.split("\r\n")).toEqual(['﻿"field.siren";"field.name";"field.status"', `"900000084";"'=CMD|' /C calc'!A0 CONSEIL";"status.active"`]);
+     });
++    it("regression: #30 exporte un résultat net négatif comme un nombre", () => {
++        const loss = { ...companies[0], finances: [{ year: 2023, revenue: 880000, netIncome: -12000, revenueChange: null }] };
++        expect(buildCsv([loss], ["siren", "netIncome"], { t }).split("\r\n")[1]).toBe('"900000001";"-12000"');
++    });
+     it("produit un JSON restreint aux colonnes choisies", () => {
+         const json = JSON.parse(
+             buildJson(companies, ["siren", "revenue", "labels", "directors", "distance", "note", "tags"], {
+diff --git a/tests/unit/infra.test.js b/tests/unit/infra.test.js
+index 7412a21..2ac9e58 100644
+--- a/tests/unit/infra.test.js
++++ b/tests/unit/infra.test.js
+@@ -1,5 +1,7 @@
+ import { describe, expect, it, vi } from "vitest";
+-import { isFresh, strategyFor, stripPersonalData } from "../../src/core/cache-strategy.js";
++import { FIXTURE_COMPANIES } from "../../src/qa-lab/fixtures.js";
++import { normalizeCompany } from "../../src/core/company.js";
++import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "../../src/core/cache-strategy.js";
+ import { createTranslator, missingKeys } from "../../src/core/i18n.js";
+ import { abortError, createRateLimiter, createSleep } from "../../src/core/rate-limiter.js";
+ import { resolveShortcut } from "../../src/core/shortcuts.js";
+@@ -104,6 +106,46 @@ describe("cache strategy", () => {
+         expect(stripPersonalData(null)).toBeNull();
+         expect(stripPersonalData([{ a: 1 }])).toEqual([{ a: 1 }]);
+     });
++    it.each([
++        ["900000043", "ei", "ASSERTIONS"],
++        ["900000118", "partial", ""]
++    ])("regression: #29 minimise %s (%s) avant mise en cache", (siren, reason, secret) => {
++        const raw = FIXTURE_COMPANIES.find(c => c.siren === siren);
++        const text = JSON.stringify(stripPersonalData({ results: [raw], total_results: 1 }));
++        for (const value of [raw.nom_complet, raw.siege.adresse, raw.siege.siret, secret].filter(Boolean)) expect(text).not.toContain(value);
++        const company = normalizeCompany(JSON.parse(text).results[0]);
++        expect(company).toMatchObject({
++            siren,
++            name: "",
++            address: raw.siege.libelle_commune,
++            siret: "",
++            latitude: null,
++            minimized: reason,
++            city: raw.siege.libelle_commune
++        });
++        expect(company.establishments).toHaveLength(raw.matching_etablissements.length);
++    });
++    it("regression: #29 détecte un entrepreneur individuel par son label et tolère une réponse incomplète", () => {
++        const [r] = stripPersonalData({ results: [{ siren: "1", nom_complet: "X", complements: { est_entrepreneur_individuel: true } }] }).results;
++        expect(r).toMatchObject({ siren: "1", siege: {}, matching_etablissements: [], fce_minimized: "ei" });
++        expect(r).not.toHaveProperty("nom_complet");
++    });
++    it("regression: #29 conserve intacte une société, hors dirigeants", () => {
++        const raw = FIXTURE_COMPANIES[0];
++        const [r] = stripPersonalData({ results: [raw] }).results;
++        const expected = { ...raw };
++        delete expected.dirigeants;
++        expect(r).toEqual(expected);
++    });
++    it.each(["search?q=x&nom_personne=TESTEUR", "search?q=x&prenoms_personne=Alice", "near_point?lat=48.85&long=2.35", "search?q=x&minimal=true"])(
++        "regression: #29 ne met pas en cache %s",
++        path => expect(strategyFor({ method: "GET", url: `https://recherche-entreprises.api.gouv.fr/${path}` }, origin)).toBe("bypass")
++    );
++    it("regression: #29 enregistre une navigation sans ses paramètres", () => {
++        const url = `${origin}/app/?q=paris&person=TESTEUR&lat=48.85`;
++        expect(shellCacheKey({ mode: "navigate", url })).toBe(`${origin}/app/`);
++        expect(shellCacheKey({ mode: "cors", url: `${origin}/app/a.js?v=1` })).toBe(`${origin}/app/a.js?v=1`);
++    });
+ });
+ 
+ describe("raccourcis", () => {
+diff --git a/tests/unit/privacy.test.js b/tests/unit/privacy.test.js
+index 7252ec1..2f16ca6 100644
+--- a/tests/unit/privacy.test.js
++++ b/tests/unit/privacy.test.js
+@@ -57,6 +57,9 @@ describe("minimisation (RGPD art. 5.1.c)", () => {
+         expect(snap.name).toBe("BOULANGERIE DES TESTS");
+         expect(snap.minimized).toBe("");
+     });
++    it("conserve le motif d'une entreprise déjà minimisée par le cache hors ligne", () => {
++        expect(minimizeSnapshot({ siren: "900000043", name: "", minimized: "ei" }, false).minimized).toBe("ei");
++    });
+     it("survit à la validation de schéma", () => {
+         expect(sanitizeSnapshot(minimizeSnapshot(toSnapshot(byId("900000043")), true))).toMatchObject({ minimized: "ei", diffusion: "O" });
+         expect(sanitizeSnapshot({ siren: "356000000", minimized: "evil", diffusion: "X" })).toMatchObject({ minimized: "", diffusion: "" });
+diff --git a/version.json b/version.json
+index 6873f2e..51b28a5 100644
+--- a/version.json
++++ b/version.json
+@@ -1 +1 @@
+-{ "version": "2.1.0", "date": "2026-10-11", "commit": "" }
++{ "version": "2.1.1", "date": "2026-12-26", "commit": "" }
