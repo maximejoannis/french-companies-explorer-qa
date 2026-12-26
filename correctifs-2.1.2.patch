@@ -1,0 +1,423 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f49777a..0b5a83e 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -2,6 +2,13 @@
+ 
+ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
+ 
++## [2.1.2] — 2026-12-26
++
++### Corrigé
++- #32 — À proximité : un rayon de 5 km, omis de l'URL, devenait 1 km au rechargement ou dans un lien partagé.
++- #33 — Labo QA : les données fictives renvoyaient les établissements pour une recherche par SIREN, alors que l'API réelle n'en renvoie jamais. Elles sont alignées sur l'API, et la fiche explique désormais pourquoi la liste est vide.
++- #34 — Labo QA : les filtres région, résultat net et prénom(s) du dirigeant étaient ignorés par les données fictives.
++
+ ## [2.1.1] — 2026-12-26
+ 
+ ### Corrigé
+diff --git a/MIGRATION.md b/MIGRATION.md
+index 254e723..6ff9258 100644
+--- a/MIGRATION.md
++++ b/MIGRATION.md
+@@ -1,5 +1,15 @@
+ # Migration
+ 
++## 2.1.1 → 2.1.2
++
++| Changement | Impact pour les tests | Action recommandée |
++|---|---|---|
++| `fixtures` : une fiche ouverte par `?view=detail&siren=…` n'a plus d'établissement | Les tests sur les établissements échouent | Ouvrir la fiche depuis des résultats (`?q=paris`, puis « Voir la fiche ») |
++| `fixtures` : une recherche par SIRET ne renvoie que l'établissement demandé | Nombre d'établissements différent | Mettre à jour |
++| `fixtures` : région, résultat net et prénom(s) sont appliqués | Moins de résultats avec ces filtres | Mettre à jour les nombres attendus |
++| Nouveau `data-testid` : `establishments-unavailable` | Aucun | — |
++| URL de proximité sans `radius` : 5 km au lieu de 1 | Plus de résultats | Mettre à jour |
++
+ ## 2.1.0 → 2.1.1
+ 
+ | Changement | Impact pour les tests | Action recommandée |
+diff --git a/README.md b/README.md
+index 9bcbe51..8719460 100644
+--- a/README.md
++++ b/README.md
+@@ -6,8 +6,8 @@
+ 
+ [![CI](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maximejoannis/french-companies-explorer-qa/actions/workflows/ci.yml)
+ [![Site](https://img.shields.io/website?url=https%3A%2F%2Fmaximejoannis.github.io%2Ffrench-companies-explorer-qa%2F&label=site&up_message=en%20ligne&down_message=hors%20ligne)](https://maximejoannis.github.io/french-companies-explorer-qa/)
+-[![Version](https://img.shields.io/badge/version-2.1.1-2563eb)](CHANGELOG.md)
+-[![Tests](https://img.shields.io/badge/tests-424%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
++[![Version](https://img.shields.io/badge/version-2.1.2-2563eb)](CHANGELOG.md)
++[![Tests](https://img.shields.io/badge/tests-439%20r%C3%A9ussis-brightgreen?logo=vitest&logoColor=white)](#-qualité-et-tests)
+ [![Couverture](https://img.shields.io/badge/couverture%20lignes-97%2C8%20%25-brightgreen)](#-qualité-et-tests)
+ [![Anomalies v1](https://img.shields.io/badge/anomalies%20v1-27%20corrig%C3%A9es-brightgreen)](docs/AUDIT.md)
+ [![npm audit](https://img.shields.io/badge/npm%20audit-0%20vuln%C3%A9rabilit%C3%A9-brightgreen)](#-qualité-et-tests)
+@@ -69,7 +69,7 @@ French Companies Explorer interroge l'**API Recherche d'Entreprises** (data.gouv
+ | **Automatisation E2E**        | Plus de 110 `data-testid` stables, un signal « prêt », un Labo QA qui simule erreurs, latence et hors-ligne |
+ | **RGPD**                      | Inventaire, export et effacement des données locales, conservation réglable, minimisation, 28 scénarios     |
+ 
+-La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 3 autres en 2.1.1, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 424 tests et une CI bloquante.
++La **v2** est une refonte complète de la v1.1.1 : architecture modulaire testable, **27 anomalies corrigées** (dont une XSS stockée), puis 3 autres en 2.1.1 et 3 en 2.1.2, garde-fous de sécurité, **16 nouvelles fonctionnalités**, 439 tests et une CI bloquante.
+ 
+ > Les tests unitaires et d'intégration (Vitest) sont dans ce dépôt. Les tests E2E **Playwright** vivent dans un dépôt séparé qui cible cette application.
+ 
+@@ -272,9 +272,9 @@ Même pour un projet personnel, la gestion des données personnelles est intégr
+ 
+ | Indicateur                     | Seuil bloquant                 | Mesuré                           |
+ | ------------------------------ | ------------------------------ | -------------------------------- |
+-| Tests                          | tous verts                     | **424** (19 fichiers)            |
++| Tests                          | tous verts                     | **439** (19 fichiers)            |
+ | Couverture des lignes          | ≥ 80 % (≥ 90 % sur `src/core`) | **97,8 %** (`src/core` : 99,6 %) |
+-| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,3 %** (`src/core` : 98,1 %) |
++| Couverture des branches        | ≥ 80 % (≥ 90 % sur `src/core`) | **91,4 %** (`src/core` : 98,1 %) |
+ | Couverture des fonctions       | ≥ 80 % (≥ 90 % sur `src/core`) | **95,4 %** (`src/core` : 99,0 %) |
+ | Couverture des instructions    | ≥ 80 % (≥ 90 % sur `src/core`) | **96,3 %** (`src/core` : 99,5 %) |
+ | Lint, types, format            | 0 erreur                       | 0                                |
+diff --git a/docs/AUDIT.md b/docs/AUDIT.md
+index 32b60b7..c9feef8 100644
+--- a/docs/AUDIT.md
++++ b/docs/AUDIT.md
+@@ -47,6 +47,14 @@ Gravité : 🟥 bloquante · 🟧 majeure · 🟨 mineure.
+ | 29 | Cache hors ligne : nom et adresse de personnes physiques dans les réponses, dirigeant et position dans les adresses de requête | 🟧 | `minimizeRawCompany` (liste blanche), requêtes sensibles non mises en cache, navigation enregistrée sans paramètres, cache `fce-api-v2` | `infra.test.js`, `privacy.test.js` « #29 » |
+ | 30 | CSV : nombres négatifs transformés en texte par la protection contre les formules | 🟨 | Les valeurs de type `number` ne sont plus préfixées | `csv-export.test.js` « #30 » |
+ 
++## Écarts trouvés pendant la rédaction des spécifications (corrigés en 2.1.2)
++
++| # | Anomalie | Gravité | Correction | Test |
++|---|---|---|---|---|
++| 32 | Rayon de proximité par défaut (5 km) relu comme 1 km | 🟧 | Un rayon absent vaut le rayon par défaut (`sanitizeNearby`) | `url-state.test.js`, `shell.test.js` « #32 » |
++| 33 | Établissements renvoyés par les données fictives mais jamais par l'API réelle pour un SIREN | 🟧 | Données fictives alignées, message explicatif sur la fiche | `qa-lab.test.js`, `views.test.js` « #33 » |
++| 34 | Filtres région, résultat net et prénom(s) ignorés par les données fictives | 🟨 | Filtres appliqués | `qa-lab.test.js` « #34 » |
++
+ ## Anomalies trouvées pendant le développement de la v2 (corrigées avant livraison)
+ 
+ - Le service worker rechargeait la page lors de sa **première** prise de contrôle (`clients.claim`), ce qui annulait la première navigation : rechargement désormais conditionné à l'acceptation explicite d'une mise à jour (`pwa.test.js`).
+diff --git a/docs/LIMITES.md b/docs/LIMITES.md
+index de010ed..cba5510 100644
+--- a/docs/LIMITES.md
++++ b/docs/LIMITES.md
+@@ -7,7 +7,7 @@
+ 3. **Hors ligne** : le service worker est un module ES ; les navigateurs qui ne supportent pas les service workers « module » n'ont pas le mode hors ligne (l'application fonctionne normalement en ligne).
+ 4. **Score Lighthouse** non mesuré (outil indisponible dans l'environnement). Accessibilité vérifiée par conception et par tests (noms accessibles, `aria-*`, focus, contrastes, raccourcis désactivables). À mesurer : `npx lighthouse https://maximejoannis.github.io/french-companies-explorer-qa/ --only-categories=accessibility`.
+ 5. **Couverture** : `src/main.js` (câblage) est exclu comme prévu par le prompt ; `sw.js` est hors de `src/` et n'est pas mesuré, mais sa logique est dans `src/core/cache-strategy.js` (100 %).
+-6. **Établissements** : la fiche charge jusqu'à 100 établissements (`limite_matching_etablissements`) et les pagine côté client ; au-delà, seul le total est affiché.
++6. **Établissements** : l'API ne renvoie aucun établissement pour une recherche par SIREN. La liste n'est donc disponible que pour une fiche ouverte depuis des résultats : elle contient alors les établissements qui correspondent à la recherche (10 au maximum), et non tous ceux de l'entreprise.
+ 7. **Outillage** : Vitest 5 a besoin de `vite` en dépendance « peer » ; il est installé automatiquement par npm (le contournement `legacy-peer-deps` de la 2.1.0 a été retiré).
+ 8. **Licence** : MIT pour le code (choix par défaut, modifiable). L'avis complémentaire du fichier `LICENSE` et `PRIVACY.md` sont informatifs et ne constituent pas un conseil juridique.
+ 9. **RGPD** : la conformité porte sur ce que fait l'application dans le navigateur. Les journaux de GitHub Pages et des API de l'État relèvent de ces opérateurs. Le statut de diffusion partielle est lu depuis l'API (`statut_diffusion`) ; son comportement exact sur l'API réelle (champs déjà masqués ou non) reste à vérifier.
+diff --git a/docs/TRACEABILITY.md b/docs/TRACEABILITY.md
+index 680032c..5bb87db 100644
+--- a/docs/TRACEABILITY.md
++++ b/docs/TRACEABILITY.md
+@@ -2,7 +2,7 @@
+ 
+ | ID | Fonctionnalité | Statut | Fichiers principaux | Tests | `data-testid` ajoutés |
+ |---|---|---|---|---|---|
+-| N-1 | Fiche enrichie (dirigeants, finances, labels, TVA, établissements paginés) | ✅ Livrée | `src/ui/views/detail.js`, `src/core/company.js`, `src/core/finances.js`, `src/ui/charts.js` | `company.test.js`, `finances-geo.test.js`, `views.test.js` › fiche entreprise | `detail-directors`, `detail-finances-table`, `detail-finances-chart`, `detail-finances-empty`, `detail-labels`, `detail-vat`, `copy-vat`, `establishments-pagination`, `establishments-summary`, `detail-cached`, `detail-state`, `print-detail` |
++| N-1 | Fiche enrichie (dirigeants, finances, labels, TVA, établissements paginés) | ✅ Livrée | `src/ui/views/detail.js`, `src/core/company.js`, `src/core/finances.js`, `src/ui/charts.js` | `company.test.js`, `finances-geo.test.js`, `views.test.js` › fiche entreprise | `detail-directors`, `detail-finances-table`, `detail-finances-chart`, `detail-finances-empty`, `detail-labels`, `detail-vat`, `copy-vat`, `establishments-pagination`, `establishments-summary`, `establishments-unavailable`, `detail-cached`, `detail-state`, `print-detail` |
+ | N-2 | Filtres étendus (catégorie, forme juridique, section, labels, CA, résultat net, dirigeant) | ✅ Livrée | `src/core/criteria.js`, `src/ui/views/search.js` | `criteria.test.js`, `search.test.js` › filtres étendus / validation | `filter-category`, `filter-legal-form`, `filter-section`, `filter-labels`, `filter-label-<clé>`, `filter-revenue-min/max`, `filter-net-min/max`, `filter-person`, `filter-person-first-names`, `advanced-filters-count`, `identifier-warning` |
+ | N-3 | Validation SIREN/SIRET (Luhn, espaces, exception La Poste) | ✅ Livrée (règle La Poste à reconfirmer) | `src/core/luhn.js`, `src/core/query.js` | `luhn-query.test.js`, `search.test.js` › clé de Luhn | `query-hint` + `data-state` |
+ | N-4 | Favoris : notes, tags, filtre, tri, import/export JSON, veille | ✅ Livrée | `src/ui/views/favorites.js`, `src/core/favorites-io.js`, `src/core/diff.js`, `src/core/schema.js` | `schema.test.js`, `views.test.js` › favoris | `favorite-card-<siren>`, `favorite-note`, `favorite-tags`, `favorite-save-meta`, `favorites-tag-filter`, `favorites-search`, `favorites-sort`, `favorites-export`, `favorites-import`, `favorites-import-mode`, `favorites-refresh`, `favorites-refresh-cancel`, `favorites-progress`, `favorite-refresh`, `favorite-changed-badge`, `favorite-changes`, `favorite-ack`, `favorite-toggle` |
+diff --git a/index.html b/index.html
+index d4a01a8..f8f64f8 100644
+--- a/index.html
++++ b/index.html
+@@ -7,7 +7,7 @@
+   <meta name="referrer" content="strict-origin-when-cross-origin">
+   <title>French Companies Explorer</title>
+   <meta name="description" content="Application d'entraînement QA utilisant l'API Recherche d'Entreprises (data.gouv.fr).">
+-  <meta name="application-name" content="French Companies Explorer 2.1.1">
++  <meta name="application-name" content="French Companies Explorer 2.1.2">
+   <meta name="theme-color" content="#2563eb">
+   <link rel="manifest" href="./manifest.webmanifest">
+   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
+diff --git a/package-lock.json b/package-lock.json
+index c9a3340..7d6adfb 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+     "name": "french-companies-explorer-qa",
+-    "version": "2.1.1",
++    "version": "2.1.2",
+     "lockfileVersion": 3,
+     "requires": true,
+     "packages": {
+         "": {
+             "name": "french-companies-explorer-qa",
+-            "version": "2.1.1",
++            "version": "2.1.2",
+             "license": "MIT",
+             "devDependencies": {
+                 "@eslint/js": "10.0.1",
+diff --git a/package.json b/package.json
+index f70b30f..df14e99 100644
+--- a/package.json
++++ b/package.json
+@@ -1,6 +1,6 @@
+ {
+     "name": "french-companies-explorer-qa",
+-    "version": "2.1.1",
++    "version": "2.1.2",
+     "private": true,
+     "description": "Application d'entraînement QA : recherche d'entreprises françaises via l'API Recherche d'Entreprises (data.gouv.fr).",
+     "type": "module",
+diff --git a/src/config.js b/src/config.js
+index 806047a..ffbfcba 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -6,7 +6,7 @@
+  * `include` uniquement avec `minimal=true`, recherche SIREN/SIRET => filtres ignorés.
+  */
+ 
+-export const APP_VERSION = "2.1.1";
++export const APP_VERSION = "2.1.2";
+ 
+ export const API = Object.freeze({
+     search: "https://recherche-entreprises.api.gouv.fr/search",
+diff --git a/src/core/url-state.js b/src/core/url-state.js
+index a4059e8..ce6e346 100644
+--- a/src/core/url-state.js
++++ b/src/core/url-state.js
+@@ -63,7 +63,8 @@ export function nearbyDefaults() {
+  */
+ export function sanitizeNearby(input) {
+     const src = input && typeof input === "object" ? input : {};
+-    const radius = Number(src.radius);
++    // Un rayon absent vaut le rayon par défaut, omis de l'URL (anomalie #32) : Number(null) et Number("") valent 0.
++    const radius = src.radius === null || src.radius === undefined || src.radius === "" ? NaN : Number(src.radius);
+     const naf = typeof src.naf === "string" ? src.naf.trim().toUpperCase() : "";
+     const section = typeof src.section === "string" ? src.section.trim().toUpperCase() : "";
+     return {
+diff --git a/src/locales/en.js b/src/locales/en.js
+index 23a6028..00f5238 100644
+--- a/src/locales/en.js
++++ b/src/locales/en.js
+@@ -245,6 +245,7 @@ export const en = {
+     "detail.estActive": "Active",
+     "detail.estClosed": "Closed",
+     "detail.estNone": "No establishment for this filter.",
++    "detail.estUnavailable": "The API does not provide the list of establishments for this page. See the Annuaire des Entreprises for the full list.",
+     "detail.estSummary": "{shown} establishment(s) loaded · {open} open out of {total} in total",
+     "detail.headOffice": "Head office",
+ 
+diff --git a/src/locales/fr.js b/src/locales/fr.js
+index d793733..cb8070b 100644
+--- a/src/locales/fr.js
++++ b/src/locales/fr.js
+@@ -251,6 +251,7 @@ export const fr = {
+     "detail.estActive": "Actifs",
+     "detail.estClosed": "Fermés",
+     "detail.estNone": "Aucun établissement pour ce filtre.",
++    "detail.estUnavailable": "L’API ne fournit pas la liste des établissements pour cette fiche. Consulte l’Annuaire des Entreprises pour la liste complète.",
+     "detail.estSummary": "{shown} établissement(s) chargé(s) · {open} ouvert(s) sur {total} au total",
+     "detail.headOffice": "Siège",
+ 
+diff --git a/src/qa-lab/fixtures.js b/src/qa-lab/fixtures.js
+index b3084bb..6fb8ec2 100644
+--- a/src/qa-lab/fixtures.js
++++ b/src/qa-lab/fixtures.js
+@@ -315,6 +315,9 @@ export const FIXTURE_COMMUNES = Object.freeze([
+ /** @param {string} s */
+ const fold = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+ 
++/** Région INSEE de chaque département présent dans les données fictives. */
++const DEPARTMENT_TO_REGION = /** @type {Record<string, string>} */ ({ 13: "93", "2A": "94", 44: "52", 59: "32", 67: "44", 69: "84", 75: "11" });
++
+ const CITY_CODE_TO_CP = Object.fromEntries(FIXTURE_COMMUNES.map(c => [c.code, c.codesPostaux]));
+ 
+ /**
+@@ -326,6 +329,7 @@ function matchesFilters(c, p) {
+     if (p.get("etat_administratif") && c.etat_administratif !== p.get("etat_administratif")) return false;
+     if (p.get("code_postal") && !String(p.get("code_postal")).split(",").includes(s.code_postal)) return false;
+     if (p.get("code_commune") && !(CITY_CODE_TO_CP[String(p.get("code_commune"))] || []).includes(s.code_postal)) return false;
++    if (p.get("region") && DEPARTMENT_TO_REGION[s.departement] !== p.get("region")) return false;
+     if (p.get("departement") && s.departement !== p.get("departement")) return false;
+     if (p.get("categorie_entreprise") && c.categorie_entreprise !== p.get("categorie_entreprise")) return false;
+     if (p.get("section_activite_principale") && c.section_activite_principale !== p.get("section_activite_principale")) return false;
+@@ -333,16 +337,20 @@ function matchesFilters(c, p) {
+     if (p.get("nature_juridique") && c.nature_juridique !== p.get("nature_juridique")) return false;
+     if (p.get("tranche_effectif_salarie") && c.tranche_effectif_salarie !== p.get("tranche_effectif_salarie")) return false;
+     for (const [key, value] of p) if (/^est_/.test(key) && value === "true" && !(c.complements && c.complements[key] === true)) return false;
+-    const lastCa = c.finances
+-        ? Object.values(c.finances)
+-              .map((/** @type {any} */ f) => f.ca)
+-              .pop()
+-        : undefined;
++    /** @type {any} */
++    const lastYear = Object.values(c.finances || {}).pop();
++    const lastCa = lastYear?.ca;
++    const lastNet = lastYear?.resultat_net;
+     if (p.get("ca_min") && !(typeof lastCa === "number" && lastCa >= Number(p.get("ca_min")))) return false;
+     if (p.get("ca_max") && !(typeof lastCa === "number" && lastCa <= Number(p.get("ca_max")))) return false;
+-    if (p.get("nom_personne")) {
+-        const wanted = fold(String(p.get("nom_personne")));
+-        if (!(c.dirigeants || []).some((/** @type {any} */ d) => fold(d.nom || d.denomination || "").includes(wanted))) return false;
++    if (p.get("resultat_net_min") && !(typeof lastNet === "number" && lastNet >= Number(p.get("resultat_net_min")))) return false;
++    if (p.get("resultat_net_max") && !(typeof lastNet === "number" && lastNet <= Number(p.get("resultat_net_max")))) return false;
++    if (p.get("nom_personne") || p.get("prenoms_personne")) {
++        // Nom et prénoms doivent désigner le même dirigeant.
++        const name = fold(p.get("nom_personne") || "");
++        const firstNames = fold(p.get("prenoms_personne") || "");
++        const matches = (/** @type {any} */ d) => fold(d.nom || d.denomination || "").includes(name) && fold(d.prenoms || "").includes(firstNames);
++        if (!(c.dirigeants || []).some(matches)) return false;
+     }
+     return true;
+ }
+@@ -405,9 +413,15 @@ export function respondWithFixtures(url) {
+     const q = (p.get("q") || "").trim();
+     if (!q) return { status: 400, body: { erreur: "Veuillez indiquer au moins un terme de recherche" } };
+     let list;
+-    if (/^\d{9}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.siren === q);
+-    else if (/^\d{14}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.matching_etablissements.some((/** @type {any} */ e) => e.siret === q));
+-    else {
++    // Comme l'API réelle (OpenAPI) : aucun établissement pour un SIREN, seul l'établissement demandé pour un SIRET (anomalie #33).
++    if (/^\d{9}$/.test(q)) list = FIXTURE_COMPANIES.filter(c => c.siren === q).map(c => ({ ...c, matching_etablissements: [] }));
++    else if (/^\d{14}$/.test(q)) {
++        const isWanted = (/** @type {any} */ e) => e.siret === q;
++        list = FIXTURE_COMPANIES.filter(c => c.matching_etablissements.some(isWanted)).map(c => ({
++            ...c,
++            matching_etablissements: c.matching_etablissements.filter(isWanted)
++        }));
++    } else {
+         const terms = fold(q).split(/\s+/).filter(Boolean);
+         const everything = terms.length === 1 && terms[0] === "*";
+         list = FIXTURE_COMPANIES.filter(c => everything || terms.every(t => fold(`${c.nom_complet} ${c.sigle || ""} ${c.siege.libelle_commune}`).includes(t)));
+diff --git a/src/ui/views/detail.js b/src/ui/views/detail.js
+index b0f7dae..33db7eb 100644
+--- a/src/ui/views/detail.js
++++ b/src/ui/views/detail.js
+@@ -89,7 +89,9 @@ export function createDetailView(ctx) {
+                       e.isHeadOffice ? h("span", { class: "pill" }, t("detail.headOffice")) : null
+                   )
+               )
+-            : [h("p", { class: "muted" }, t("detail.estNone"))];
++            : c.establishments.length
++              ? [h("p", { class: "muted" }, t("detail.estNone"))]
++              : [h("p", { class: "muted", "data-testid": "establishments-unavailable" }, t("detail.estUnavailable"))];
+         const total = c.establishmentsCount;
+         const summary = h(
+             "p",
+diff --git a/sw.js b/sw.js
+index e9f5132..d049a05 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,7 +1,7 @@
+ // Service worker (module) — coquille mince, logique testée dans src/core/cache-strategy.js.
+ import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
+ 
+-const VERSION = "2.1.1";
++const VERSION = "2.1.2";
+ const SHELL_CACHE = `fce-shell-${VERSION}`;
+ // v2 : les réponses mises en cache par la 2.1.0 contenaient des données non minimisées (anomalie #29).
+ const API_CACHE = "fce-api-v2";
+diff --git a/tests/integration/shell.test.js b/tests/integration/shell.test.js
+index 5b68cc2..e708a5a 100644
+--- a/tests/integration/shell.test.js
++++ b/tests/integration/shell.test.js
+@@ -260,6 +260,17 @@ describe("autocomplétion", () => {
+ });
+ 
+ describe("à proximité (N-6)", () => {
++    it("regression: #32 conserve le rayon par défaut de 5 km au rechargement et dans un lien partagé", async () => {
++        app = mountApp({ path: "?view=nearby&lat=48.86&lon=2.35&place=Paris" });
++        await settle();
++        expect(app.calls.at(-1)).toContain("radius=5&");
++        expect(app.$("[data-testid=nearby-radius]").value).toBe("5");
++        const shared = app.win.location.search;
++        app.close();
++        app = mountApp({ path: shared });
++        await settle();
++        expect(app.calls.at(-1)).toContain("radius=5&");
++    });
+     it("recherche autour d'une commune et trie par distance", async () => {
+         app = mountApp({ path: "?view=nearby" });
+         expect(app.text("#nearbyState")).toContain("Choisis une commune");
+diff --git a/tests/integration/views.test.js b/tests/integration/views.test.js
+index 8910d57..d2b94e7 100644
+--- a/tests/integration/views.test.js
++++ b/tests/integration/views.test.js
+@@ -10,8 +10,10 @@ afterEach(async () => {
+ 
+ describe("fiche entreprise (N-1)", () => {
+     it("affiche finances, dirigeants, labels, TVA et établissements filtrables (A/F, #23)", async () => {
+-        app = mountApp({ path: "?view=detail&siren=900000001", clipboard: true });
++        // Depuis des résultats : une fiche ouverte par son SIREN ne reçoit aucun établissement (#33).
++        app = mountApp({ path: "?q=paris", clipboard: true });
+         await settle();
++        app.click("[data-testid=company-card-900000001] [data-detail]");
+         expect(app.text("#detailRoot h1")).toBe("BOULANGERIE DES TESTS");
+         expect(app.$$("[data-testid=detail-finances-table] tbody tr")).toHaveLength(3);
+         expect(app.$("[data-testid=detail-finances-chart]")).not.toBeNull();
+@@ -33,6 +35,14 @@ describe("fiche entreprise (N-1)", () => {
+         expect(app.$(".official-link[href^='https://annuaire-entreprises']").getAttribute("rel")).toContain("noreferrer");
+     });
+ 
++    it("regression: #33 explique l'absence d'établissements d'une fiche ouverte par son SIREN", async () => {
++        app = mountApp({ path: "?view=detail&siren=900000001" });
++        await settle();
++        expect(app.$$("#establishmentList .establishment")).toHaveLength(0);
++        expect(app.text("[data-testid=establishments-unavailable]")).toMatch(/^L’API ne fournit pas la liste des établissements/);
++        expect(app.text("[data-testid=establishments-summary]")).toBe("0 établissement(s) chargé(s) · 2 ouvert(s) sur 3 au total");
++    });
++
+     it("pagine les établissements au-delà de 10", async () => {
+         const many = Array.from({ length: 23 }, (_, i) => ({
+             siret: `900000001${String(i).padStart(5, "0")}`,
+diff --git a/tests/unit/qa-lab.test.js b/tests/unit/qa-lab.test.js
+index 915f0b8..936b298 100644
+--- a/tests/unit/qa-lab.test.js
++++ b/tests/unit/qa-lab.test.js
+@@ -72,6 +72,30 @@ describe("transport instrumenté", () => {
+     it("expose la liste des scénarios", () => expect(SCENARIOS).toContain("fixtures"));
+ });
+ 
++describe("données fictives fidèles à l'API", () => {
++    const search = params => respondWithFixtures(`https://recherche-entreprises.api.gouv.fr/search?${params}`).body;
++    const sirens = params => search(params).results.map(r => r.siren);
++
++    it("regression: #33 ne renvoie aucun établissement pour un SIREN, et un seul pour un SIRET", () => {
++        expect(search("q=900000001").results[0]).toMatchObject({ nombre_etablissements: 3, matching_etablissements: [] });
++        expect(search("q=90000000100025").results[0].matching_etablissements.map(e => e.siret)).toEqual(["90000000100025"]);
++        expect(search("q=boulangerie").results[0].matching_etablissements).toHaveLength(3);
++    });
++    it.each([
++        ["region=11", ["900000001", "900000043", "900000050", "900000092"]],
++        ["region=84", ["900000019", "900000100"]],
++        ["region=94", ["900000068"]],
++        ["region=99", []],
++        ["resultat_net_min=1000000", ["900000019", "900000100"]],
++        ["resultat_net_max=0", ["900000001", "900000035"]],
++        ["resultat_net_min=0&resultat_net_max=50000", ["900000050"]],
++        ["prenoms_personne=alice", ["900000001"]],
++        ["prenoms_personne=zzz", []],
++        ["nom_personne=TESTEUR&prenoms_personne=Alice", ["900000001"]],
++        ["nom_personne=TESTEUR&prenoms_personne=Bruno", []]
++    ])("regression: #34 applique le filtre %s", (filter, expected) => expect(sirens(`q=*&${filter}`)).toEqual(expected));
++});
++
+ describe("panneau", () => {
+     it("monte une bannière visible et persiste les changements en session et dans l'URL", () => {
+         window.history.replaceState({}, "", "/?qa=1");
+diff --git a/tests/unit/url-state.test.js b/tests/unit/url-state.test.js
+index 5d84fde..470017b 100644
+--- a/tests/unit/url-state.test.js
++++ b/tests/unit/url-state.test.js
+@@ -85,6 +85,11 @@ describe("stateToParams", () => {
+         expect(sanitizeNearby(null)).toEqual(nearbyDefaults());
+         expect(sanitizeNearby({ radius: "abc", naf: 3 }).radius).toBe(5);
+         expect(sanitizeNearby({ radius: 0 }).radius).toBe(1);
++        for (const radius of [null, undefined, ""]) expect(sanitizeNearby({ radius }).radius).toBe(5);
++    });
++    it("regression: #32 relit un rayon par défaut omis de l'URL", () => {
++        const nearby = { ...nearbyDefaults(), lat: 48.86, lon: 2.35 };
++        expect(paramsToState(stateToParams({ view: "nearby", nearby })).nearby).toEqual(nearby);
+     });
+     it("conserve les paramètres du Labo QA", () => {
+         const to = carryQaParams(new URLSearchParams("qa=1&qaScenario=429&q=x"), new URLSearchParams("view=about"));
+diff --git a/version.json b/version.json
+index 51b28a5..3dc5b89 100644
+--- a/version.json
++++ b/version.json
+@@ -1 +1 @@
+-{ "version": "2.1.1", "date": "2026-12-26", "commit": "" }
++{ "version": "2.1.2", "date": "2026-12-26", "commit": "" }
