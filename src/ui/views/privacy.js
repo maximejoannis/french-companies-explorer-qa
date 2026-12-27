@@ -29,6 +29,8 @@ export function createPrivacyView(ctx, privacyEnv) {
      */
     function eraseCategory(id) {
         const local = privacyEnv.local;
+        // Une suppression demandée ici est définitive : la barre « Annuler » ne garde rien en mémoire.
+        if (id === "favorites" || id === "favoriteMeta") ctx.undo.clear();
         if (id === "favorites") {
             store.set({ favorites: [], favoriteMeta: {} });
             ctx.persist("favorites");
@@ -45,6 +47,9 @@ export function createPrivacyView(ctx, privacyEnv) {
         } else if (id === "saved") {
             store.set({ saved: [] });
             ctx.persist("saved");
+        } else if (id === "exercises") {
+            store.set({ exercises: [] });
+            ctx.persist("exercises");
         } else if (id === "prefs") {
             local?.removeItem("fce:v2:prefs");
             ctx.updatePrefs(prefsDefaults());
@@ -179,6 +184,7 @@ export function createPrivacyView(ctx, privacyEnv) {
         const minimizePersonal = /** @type {HTMLInputElement} */ ($("#privacyMinimize")).checked;
         ctx.updatePrefs({ minimizePersonal });
         if (minimizePersonal) {
+            ctx.undo.clear();
             // Application rétroactive aux données déjà enregistrées.
             store.set({
                 favorites: store.get().favorites.map(f => minimizeSnapshot(f, true)),

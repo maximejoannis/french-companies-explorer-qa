@@ -125,7 +125,7 @@ export function isAppStorageKey(key) {
 
 /**
  * Inventaire des données locales par catégorie (affiché dans « Mes données »).
- * @param {{ favorites: any[], favoriteMeta: Record<string, any>, compare: any[], history: any[], saved: any[], prefs: object }} state
+ * @param {{ favorites: any[], favoriteMeta: Record<string, any>, compare: any[], history: any[], saved: any[], prefs: object, exercises: string[] }} state
  * @param {Record<string, string>} rawStorage contenu brut des clés de l'application (clé → valeur)
  * @returns {InventoryLine[]}
  */
@@ -143,13 +143,14 @@ export function buildInventory(state, rawStorage) {
         { id: "history", count: state.history.length, bytes: bytes("history") },
         { id: "saved", count: state.saved.length, bytes: bytes("saved-searches") },
         { id: "prefs", count: rawStorage["fce:v2:prefs"] ? 1 : 0, bytes: bytes("prefs") },
+        { id: "exercises", count: state.exercises.length, bytes: bytes("exercises") },
         { id: "legacy", count: legacy.length, bytes: legacy.reduce((n, [, v]) => n + new TextEncoder().encode(v).length, 0) }
     ];
 }
 
 /**
  * Export complet des données personnelles locales (droit à la portabilité, art. 20 RGPD).
- * @param {{ favorites: any[], favoriteMeta: Record<string, any>, compare: any[], history: any[], saved: any[], prefs: object }} state
+ * @param {{ favorites: any[], favoriteMeta: Record<string, any>, compare: any[], history: any[], saved: any[], prefs: object, exercises: string[] }} state
  * @param {string} exportedAt
  * @param {string} appVersion
  */
@@ -167,7 +168,8 @@ export function buildPersonalDataExport(state, exportedAt, appVersion) {
                 compare: state.compare,
                 history: state.history,
                 savedSearches: state.saved,
-                preferences: state.prefs
+                preferences: state.prefs,
+                exercises: state.exercises
             }
         },
         null,

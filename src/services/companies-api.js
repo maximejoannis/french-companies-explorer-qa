@@ -24,6 +24,12 @@ export function toSearchPage(data, page, perPage) {
  * @param {{ getJson: (url: string, o?: { signal?: AbortSignal, retries?: number }) => Promise<any> }} http
  */
 export function createCompaniesApi(http) {
+    /** @param {string} siren */
+    function detailUrl(siren) {
+        const params = new URLSearchParams({ q: siren, per_page: "1", limite_matching_etablissements: String(LIMITS.detailEstablishmentsLimit) });
+        return `${API.search}?${params}`;
+    }
+
     return {
         /**
          * @param {import("../core/criteria.js").SearchCriteria} criteria
@@ -42,10 +48,20 @@ export function createCompaniesApi(http) {
          * @param {AbortSignal} [signal]
          */
         async getBySiren(siren, signal) {
-            const params = new URLSearchParams({ q: siren, per_page: "1", limite_matching_etablissements: String(LIMITS.detailEstablishmentsLimit) });
-            const data = await http.getJson(`${API.search}?${params}`, { signal });
+            const data = await http.getJson(detailUrl(siren), { signal });
             const match = (Array.isArray(data?.results) ? data.results : []).find((/** @type {any} */ r) => String(r?.siren) === siren);
             return match ? normalizeCompany(match) : null;
+        },
+
+        /**
+         * Réponse de l'API pour une fiche, sans transformation (US-62).
+         * @param {string} siren
+         * @param {AbortSignal} [signal]
+         * @returns {Promise<{ url: string, data: unknown }>}
+         */
+        async getRawBySiren(siren, signal) {
+            const url = detailUrl(siren);
+            return { url, data: await http.getJson(url, { signal }) };
         },
 
         /**

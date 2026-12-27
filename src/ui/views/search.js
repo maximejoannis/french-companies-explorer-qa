@@ -80,6 +80,16 @@ export function createSearchView(ctx) {
     /** @type {AbortController|null} */
     let analyticsController = null;
     let requestId = 0;
+    /** Résultats cochés (US-68) : conservés tant que la page de résultats ne change pas. @type {Set<string>} */
+    const selected = new Set();
+    const selection = {
+        has: (/** @type {string} */ siren) => selected.has(siren),
+        toggle: (/** @type {string} */ siren, /** @type {boolean} */ checked) => {
+            if (checked) selected.add(siren);
+            else selected.delete(siren);
+            renderSelection();
+        }
+    };
 
     /** @param {string} sel */
     const field = sel => /** @type {HTMLInputElement|HTMLSelectElement} */ ($(sel));
@@ -178,6 +188,31 @@ export function createSearchView(ctx) {
         const q = /** @type {HTMLInputElement} */ ($("#localFilterInput")).value.trim().toLocaleLowerCase(ctx.locale());
         if (!q) return sorted;
         return sorted.filter(c => `${c.name} ${c.siren} ${c.city} ${c.activityLabel} ${c.activity}`.toLocaleLowerCase(ctx.locale()).includes(q));
+    }
+
+    function renderSelection() {
+        const sirens = visibleCompanies().map(c => c.siren);
+        const visible = sirens.filter(s => selected.has(s)).length;
+        const hidden = selected.size - visible;
+        const all = /** @type {HTMLInputElement} */ ($("#selectAll"));
+        all.checked = sirens.length > 0 && visible === sirens.length;
+        all.indeterminate = visible > 0 && !all.checked;
+        all.disabled = !sirens.length;
+        const count = ctx.t("selection.count", { count: selected.size });
+        $("#selectionCount").textContent = hidden ? `${count} ${ctx.t("selection.hidden", { count: hidden })}` : count;
+        for (const id of ["#selectionAdd", "#selectionClear"]) /** @type {HTMLButtonElement} */ ($(id)).disabled = !selected.size;
+        setHidden($("#selectionBar"), store.get().search.status !== "success" || !store.get().search.companies.length);
+    }
+
+    function addSelection() {
+        const { added, already, refused } = ctx.actions.addFavorites([...selected]);
+        selected.clear();
+        render();
+        const parts = [ctx.t("selection.added", { count: added })];
+        if (already) parts.push(ctx.t("selection.already", { count: already }));
+        if (refused) parts.push(ctx.t("selection.refused", { count: refused, max: LIMITS.favoritesMax }));
+        ctx.toast(parts.join(" "));
+        $("#selectAll").focus();
     }
 
     function renderStats(/** @type {Company[]} */ list) {
@@ -322,6 +357,8 @@ export function createSearchView(ctx) {
             setHidden(table, true);
             renderStats([]);
             setHidden($("#pagination"), true);
+            selected.clear();
+            renderSelection();
             return;
         }
         const list = visibleCompanies();
@@ -341,12 +378,13 @@ export function createSearchView(ctx) {
         };
         if (asTable) {
             grid.replaceChildren();
-            replace(table, companyTable(ctx, list, { sort: field("#sortSelect").value, onSort: changeSort, onDetail: handlers.onDetail }));
+            replace(table, companyTable(ctx, list, { sort: field("#sortSelect").value, onSort: changeSort, onDetail: handlers.onDetail, selection }));
         } else {
             table.replaceChildren();
-            replace(grid, ...list.map(c => companyCard(ctx, c, { ...handlers, isFavorite: ctx.actions.isFavorite(c.siren) })));
+            replace(grid, ...list.map(c => companyCard(ctx, c, { ...handlers, selection, isFavorite: ctx.actions.isFavorite(c.siren) })));
         }
         setHidden(table, !asTable || !list.length);
+        renderSelection();
         renderStats(list);
         renderActiveFilters();
         const max = Math.max(1, s.totalPages);
@@ -690,6 +728,20 @@ export function createSearchView(ctx) {
     $("#localFilterInput").addEventListener("input", () => {
         render();
         $("#localFilterStatus").textContent = ctx.t("results.localCount", { count: visibleCompanies().length });
+    });
+    $("#selectAll").addEventListener("change", () => {
+        const checked = /** @type {HTMLInputElement} */ ($("#selectAll")).checked;
+        for (const c of visibleCompanies()) {
+            if (checked) selected.add(c.siren);
+            else selected.delete(c.siren);
+        }
+        render();
+    });
+    $("#selectionAdd").addEventListener("click", addSelection);
+    $("#selectionClear").addEventListener("click", () => {
+        selected.clear();
+        render();
+        $("#selectAll").focus();
     });
     $("#analyticsBtn").addEventListener("click", () => {
         const panel = $("#analyticsPanel");

@@ -4,6 +4,7 @@ import { moveInCompare, valuesDiffer } from "../../core/compare.js";
 import { formatEuro } from "../../core/finances.js";
 import { isAbortError } from "../../services/http.js";
 import { statusView } from "../../core/company.js";
+import { createFinanceEvolution } from "../finance-evolution.js";
 import { displayName, valueOrMissing, workforceLabel } from "../render.js";
 
 /**
@@ -13,6 +14,7 @@ import { displayName, valueOrMissing, workforceLabel } from "../render.js";
 export function createCompareView(ctx) {
     const { dom, store } = ctx;
     const { h, $, replace } = dom;
+    const evolution = createFinanceEvolution(ctx);
     /** @type {AbortController|null} */
     let loadController = null;
 
@@ -147,7 +149,8 @@ export function createCompareView(ctx) {
                 ),
                 items.length === 1 ? h("article", { class: "compare-panel" }, h("p", { class: "muted" }, t("compare.addSecond"))) : null
             ),
-            items.length >= 2 ? table(items) : null
+            items.length >= 2 ? table(items) : null,
+            items.length >= 2 ? evolution.section(items) : null
         );
     }
 

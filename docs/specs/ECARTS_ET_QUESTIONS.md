@@ -2,9 +2,9 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.1.2 |
-| Base analysée | Commit `5d31dbb` et correctifs 2.1.2 |
-| Date | 26/12/2026 |
+| Version de l'application | 2.2.0 |
+| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
 > Ce document complète [SPECIFICATIONS_FONCTIONNELLES.md](SPECIFICATIONS_FONCTIONNELLES.md) et [SPECIFICATIONS_TECHNIQUES.md](SPECIFICATIONS_TECHNIQUES.md). Trois écarts sont corrigés en 2.1.2 ; les autres sont conservés volontairement.
@@ -40,7 +40,7 @@ Gravité, évaluée pour un terrain d'entraînement : **majeure** (résultat fau
 | EC-12 | Tri par distance dans l'URL | Six tris proposés | `sort=distance` est accepté dans l'URL. La liste de tri apparaît alors vide | Exécution. `SORT_MODES` dans `src/config.js` | Faible | À vérifier par des tests QA |
 | EC-13 | Messages jamais affichés | Présents dans les dictionnaires | `validation.queryTooLong` et `nearby.needPoint` sont masqués par des contrôles antérieurs | `run` dans `src/ui/views/search.js`, `show` dans `src/ui/views/nearby.js` | Faible | À vérifier par des tests QA |
 | EC-14 | Dependabot | `CHANGELOG.md`, version 2.0.0 : Dependabot cité dans l'outillage | Désactivé volontairement | Commit `b55a676` | Faible | À vérifier par des tests QA |
-| EC-15 | Documents en retard | `docs/TRACEABILITY.md` titré v2.0.0. `docs/coverage-summary.txt` : 97,93 % des lignes | Version 2.1.2. `README.md` et mesure actuelle : 97,8 % | Lecture et exécution | Faible | À vérifier par des tests QA |
+| EC-15 | Documents en retard | `docs/TRACEABILITY.md` titré v2.0.0. `docs/coverage-summary.txt` : 97,93 % des lignes | Version 2.2.0. `README.md` et mesure actuelle : 98,1 % | Lecture et exécution | Faible | À vérifier par des tests QA |
 | EC-16 | Label « Service public » | Label affiché sur la fiche | L'OpenAPI déclare `est_service_public` obsolète, remplacé par `est_administration` | OpenAPI officielle. `LABELS` dans `src/config.js` | Faible | À vérifier par des tests QA |
 
 ### Pistes de tests
@@ -134,6 +134,12 @@ Les tests cités sont ceux du dépôt. « Aucun » signale une exigence sans tes
 | EF-PWA-01 | RG-PWA-01, RG-PWA-02, RG-PWA-03, RG-PWA-04 | CA-PWA-01, CA-PWA-02, CA-PWA-03 | `src/app.js`, `src/core/cache-strategy.js`, `src/pwa.js` | `tests/unit/pwa.test.js` : registerServiceWorker<br>`tests/unit/infra.test.js` : cache strategy | `offline-banner`, `update-available` |
 | EF-QA-01 | RG-QA-01, RG-QA-02, RG-QA-03, RG-QA-04 | CA-QA-01, CA-QA-02, CA-QA-03 | `src/main.js`, `src/qa-lab/fixtures.js`, `src/qa-lab/index.js` | `tests/unit/qa-lab.test.js` : toutes les suites | `qa-lab-banner`, `qa-lab-panel`, `qa-lab-scenario`, `qa-lab-latency`, `qa-lab-storage` |
 | EF-APROP-01 | RG-APROP-01, RG-APROP-02 | CA-APROP-01, CA-APROP-02 | `src/ui/views/about.js` | `tests/integration/shell.test.js` : à propos (N-15) | `nav-about`, `about-version`, `about-api-status` |
+| EF-RES-05 | RG-RES-28, RG-RES-29, RG-RES-30 | CA-RES-11, CA-RES-12 | `src/ui/views/search.js`, `src/app.js` | `tests/integration/evolutions.test.js` : sélection de plusieurs résultats (US-68) | `selection-bar`, `select-all`, `select-<siren>`, `selection-count`, `selection-add`, `selection-clear` |
+| EF-FICHE-03 | RG-FICHE-14, RG-FICHE-15, RG-FICHE-16 | CA-FICHE-08 | `src/ui/raw-panel.js`, `sw.js`, `styles.css` | `tests/integration/evolutions.test.js` : réponse de l'API (US-62) | `raw-response`, `raw-load`, `raw-url`, `raw-json`, `raw-copy`, `raw-hide`, `raw-error` |
+| EF-FAV-05 | RG-FAV-18, RG-FAV-19, RG-FAV-20, RG-FAV-21 | CA-FAV-13, CA-FAV-14 | `src/ui/undo-bar.js`, `src/core/favorites-undo.js`, `src/app.js`, `src/ui/views/privacy.js` | `tests/integration/evolutions.test.js` : annuler une suppression (US-65)<br>`tests/unit/evolutions.test.js` : restauration, barre d'annulation | `undo-bar`, `undo-message`, `undo-button` |
+| EF-COMP-02 | RG-COMP-05, RG-COMP-06, RG-COMP-07, RG-COMP-08 | CA-COMP-04, CA-COMP-05 | `src/core/finance-series.js`, `src/ui/finance-evolution.js` | `tests/integration/evolutions.test.js` : évolution financière (US-67)<br>`tests/unit/evolutions.test.js` : séries financières | `finance-evolution`, `evolution-show`, `evolution-index`, `evolution-empty`, `evolution-single-year`, `evolution-error`, `evolution-retry`, `finance-chart-<grandeur>`, `finance-table-<grandeur>`, `finance-readout-<grandeur>` |
+| EF-QA-02 | RG-QA-05, RG-QA-06, RG-QA-07 | CA-QA-04 | `src/core/exercises.js`, `src/ui/views/exercises.js` | `tests/integration/evolutions.test.js` : exercices QA (US-63)<br>`tests/unit/evolutions.test.js` : exercices QA | `nav-exercises`, `exercises-status`, `exercises-list`, `exercise-<id>`, `exercise-start`, `exercise-hint`, `exercise-done` |
+| EF-APROP-02 | RG-APROP-03, RG-APROP-04, RG-APROP-05 | CA-APROP-03 | `src/core/bug-report.js`, `src/ui/report-dialog.js` | `tests/integration/evolutions.test.js` : ticket d'anomalie (US-64)<br>`tests/unit/evolutions.test.js` : ticket d'anomalie | `report-open`, `report-dialog`, `report-title`, `report-severity`, `report-steps`, `report-expected`, `report-actual`, `report-preview`, `report-copy`, `report-github`, `report-close` |
 | Règles transverses | RG-RES-16, RG-RES-17, RG-RES-18, RG-RES-19, RG-RES-20, RG-RES-21, RG-RES-22, RG-RES-23, RG-RES-24, RG-RES-25, RG-RES-26, RG-RES-27 | CA-RECH-09, CA-RES-03, CA-FAV-03, CA-QA-02 | `src/services/http.js`, `src/ui/toast.js`, `src/ui/router.js`, `src/app.js` | `tests/integration/search.test.js` : erreurs réseau<br>`tests/integration/shell.test.js` : navigation | `error-retry`, `search-state`, `menu-toggle` |
 
 **Exigences techniques**, regroupées par domaine
@@ -156,6 +162,7 @@ Les tests cités sont ceux du dépôt. « Aucun » signale une exigence sans tes
 | RG-ANA-02 | Entreprise présente sur deux pages analysées |
 | RG-HIST-04 | Effacement de l'historique sans toucher aux recherches sauvegardées |
 | RG-RES-09, RG-PREF-03 | Comportements d'EC-04 et EC-06 |
+| RG-FICHE-15, RG-FICHE-16 | Réponse de l'API hors ligne et à l'impression |
 | ET-API-02 | Contrat avec l'API réelle |
 
 ## 7. Suites possibles

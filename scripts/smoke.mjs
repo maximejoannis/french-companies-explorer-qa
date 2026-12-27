@@ -153,6 +153,43 @@ await step("menu mobile", async () => {
     await page.screenshot({ path: "coverage/smoke-mobile.png" }).catch(() => {});
     await page.setViewportSize({ width: 1280, height: 900 });
 });
+await step("exercices QA : page, lien et suivi", async () => {
+    await page.goto(`${BASE}?qa=1&qaScenario=fixtures&view=exercises`);
+    await ready();
+    await page.check("[data-testid=exercise-nominal] [data-testid=exercise-done]");
+    await page.click("[data-testid=exercise-contract] [data-testid=exercise-start]");
+    await ready();
+    await page.click("[data-testid=raw-load]");
+    await expectVisible("[data-testid=raw-json]");
+});
+await step("sélection multiple, puis annulation d'une suppression", async () => {
+    await page.goto(`${BASE}?qa=1&qaScenario=fixtures&q=paris`);
+    await ready();
+    await page.check("[data-testid=select-all]");
+    await page.click("[data-testid=selection-add]");
+    await page.click("#mainNav [data-route=favorites]");
+    const before = await page.locator("#favoritesGrid .company").count();
+    if (!before) throw new Error("aucun favori ajouté");
+    await page.click("#clearFavoritesBtn");
+    await page.click("[data-testid=undo-button]");
+    if ((await page.locator("#favoritesGrid .company").count()) !== before) throw new Error("favoris non restaurés");
+    // Liste vide pour l'étape Confidentialité, qui compte les favoris.
+    await page.click("#clearFavoritesBtn");
+});
+await step("évolution financière", async () => {
+    await page.goto(`${BASE}?qa=1&qaScenario=fixtures&view=compare&sirens=900000001,900000019`);
+    await ready();
+    await page.click("[data-testid=evolution-show]");
+    await expectVisible("[data-testid=finance-chart-revenue]");
+    await expectVisible("[data-testid=finance-chart-netIncome]");
+});
+await step("ticket d'anomalie prérempli", async () => {
+    await page.click("[data-testid=report-open]");
+    await page.fill("[data-testid=report-title]", "Essai");
+    const href = await page.locator("[data-testid=report-github]").getAttribute("href");
+    if (!href?.includes("title=Essai")) throw new Error("lien GitHub");
+    await page.click("[data-testid=report-close]");
+});
 await step("confidentialité : inventaire, export et effacement total", async () => {
     await page.goto(`${BASE}?qa=1&qaScenario=fixtures&q=paris`);
     await ready();

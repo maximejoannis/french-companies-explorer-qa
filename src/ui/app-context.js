@@ -11,6 +11,7 @@
  *   compare: any[],
  *   history: any[],
  *   saved: any[],
+ *   exercises: string[],
  *   search: { status: "idle"|"loading"|"success"|"error", errorKind: string, criteria: import("../core/criteria.js").SearchCriteria, page: number, companies: Company[], total: number, totalPages: number }
  * }} AppState
  *
@@ -20,7 +21,7 @@
  *   t: ((key: string, vars?: Record<string, unknown>) => string),
  *   locale: () => string,
  *   store: ReturnType<typeof import("../state/store.js").createStore<AppState>>,
- *   persist: (key: "favorites"|"favoriteMeta"|"compare"|"history"|"saved"|"prefs") => void,
+ *   persist: (key: "favorites"|"favoriteMeta"|"compare"|"history"|"saved"|"prefs"|"exercises") => void,
  *   updatePrefs: (patch: Partial<Prefs>) => void,
  *   api: ReturnType<typeof import("../services/companies-api.js").createCompaniesApi>,
  *   geo: ReturnType<typeof import("../services/geo-api.js").createGeoApi>,
@@ -35,12 +36,16 @@
  *   copy: (text: string) => Promise<boolean>,
  *   download: (name: string, mime: string, content: string) => void,
  *   errorMessage: (error: unknown) => string,
+ *   lastError: () => string,
+ *   undo: ReturnType<typeof import("./undo-bar.js").createUndoBar>,
  *   cacheCompanies: (list: Company[]) => void,
  *   storedSnapshot: (c: Company) => Record<string, any>,
  *   companyFromCache: (siren: string) => Company|null,
  *   actions: {
  *     openDetail: (siren: string) => void,
  *     toggleFavorite: (siren: string) => void,
+ *     addFavorites: (sirens: string[]) => { added: number, already: number, refused: number },
+ *     clearFavorites: () => void,
  *     addCompare: (siren: string) => void,
  *     isFavorite: (siren: string) => boolean
  *   }

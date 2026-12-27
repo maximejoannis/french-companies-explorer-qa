@@ -290,11 +290,7 @@ export function createFavoritesView(ctx) {
             });
     });
     $("#clearFavoritesBtn").addEventListener("click", () => {
-        store.set({ favorites: [], favoriteMeta: {} });
-        ctx.persist("favorites");
-        ctx.persist("favoriteMeta");
-        render();
-        ctx.toast(ctx.t("favorites.cleared"));
+        ctx.actions.clearFavorites();
     });
 
     return { render, refresh, importFile, metaFor };
