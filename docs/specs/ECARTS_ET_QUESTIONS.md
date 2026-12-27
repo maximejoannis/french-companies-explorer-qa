@@ -23,7 +23,7 @@
 
 ## 1. Écarts conservés
 
-Ces 13 écarts restent en place dans l'application. Ils seront vérifiés plus tard par des tests QA.
+Ces 14 écarts restent en place dans l'application. Ils seront vérifiés plus tard par des tests QA.
 
 Gravité, évaluée pour un terrain d'entraînement : **majeure** (résultat faux ou tests trompeurs), **mineure** (gêne avec contournement), **faible** (documentation ou détail).
 
@@ -42,6 +42,7 @@ Gravité, évaluée pour un terrain d'entraînement : **majeure** (résultat fau
 | EC-14 | Dependabot | `CHANGELOG.md`, version 2.0.0 : Dependabot cité dans l'outillage | Désactivé volontairement | Commit `b55a676` | Faible | À vérifier par des tests QA |
 | EC-15 | Documents en retard | `docs/TRACEABILITY.md` titré v2.0.0. `docs/coverage-summary.txt` : 97,93 % des lignes | Version 2.3.0. `README.md` et mesure actuelle : 98,2 % | Lecture et exécution | Faible | À vérifier par des tests QA |
 | EC-16 | Label « Service public » | Label affiché sur la fiche | L'OpenAPI déclare `est_service_public` obsolète, remplacé par `est_administration` | OpenAPI officielle. `LABELS` dans `src/config.js` | Faible | À vérifier par des tests QA |
+| EC-17 | Codes dans le suivi des favoris | Statut, effectif et catégorie affichés en clair ailleurs (« En activité », « 10–19 », « Grande entreprise ») | Après « Actualiser », un favori modifié affiche les codes : « Statut : C → A », « Effectif : 02 → 11 », « Catégorie : GE → PME » | Exécution dans Chromium. `card` dans `src/ui/views/favorites.js`, `diffSnapshots` dans `src/core/diff.js` | Mineure | À vérifier par des tests QA |
 
 ### Pistes de tests
 
@@ -53,6 +54,7 @@ Gravité, évaluée pour un terrain d'entraînement : **majeure** (résultat fau
 | EC-06 | Intermédiaire | Table de décision | Croiser langue de l'URL, préférence enregistrée et clic sur le bouton |
 | EC-08 | Intermédiaire | Test RGPD, préparation d'un fichier de données | Fabriquer un fichier d'import, puis contrôler le stockage |
 | EC-10 | Intermédiaire | Test de cohérence entre fonctions | Vérifier chaque colonne pour chaque périmètre d'export |
+| EC-17 | Intermédiaire | Test de cohérence d'affichage, préparation de données | Modifier un favori enregistré, l'actualiser, puis comparer chaque valeur avec celle de la fiche |
 | EC-03 | Avancé | Test hors ligne, service worker | Automatiser une fiche consultée en ligne, puis hors ligne |
 | EC-07 | Avancé | Test de contrat | Vérifier les champs de l'API lus par l'application |
 
@@ -84,7 +86,7 @@ EC-11 et EC-13 à EC-16 sont des points de documentation ou de texte : ils se v�
 | Sujet | Décision |
 |---|---|
 | EC-01, EC-02, EC-09 | Corrigés en 2.1.2 (décision du responsable du projet) |
-| Les 13 autres écarts | Conservés, à vérifier plus tard par des tests QA (décision du responsable du projet) |
+| Les 14 autres écarts | Conservés, à vérifier plus tard par des tests QA (décision du responsable du projet) |
 
 Aucune question ne bloque l'utilisation des spécifications. Points observés, sans décision attendue : suppressions sans confirmation (RG-RES-20), treizième recherche sauvegardée (RG-HIST-05), lien de comparaison (RG-COMP-03, RG-COMP-04), navigateurs pris en charge non définis. Le niveau d'accessibilité visé est WCAG 2.2 AA (EF-A11Y-04).
 
