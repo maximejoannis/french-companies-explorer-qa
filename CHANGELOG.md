@@ -2,6 +2,22 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.3.0] — 2026-12-27
+
+### Ajouté
+- **Clavier** (US-72) : le focus reste en place après chaque action, au lieu de revenir en haut de page. Touche `z` pour annuler une suppression de favoris, Échap pour fermer le menu mobile.
+- **Lecteurs d'écran** (US-73) : titres structurés dans chaque vue, zones défilantes nommées, annonces pour les suggestions, la fiche chargée, les erreurs et les messages temporaires.
+- **Contrastes** (US-74) : textes à 4,5:1 au moins et bordures de champ à 3:1 au moins, dans les deux thèmes. Un test automatique contrôle les couleurs.
+- **Déclaration d'accessibilité** (US-76) : page `?view=accessibility`, depuis le pied de page. Aucune conformité n'est revendiquée.
+
+### Corrigé
+- À proximité : le bouton ♥ gardait son ancien état après un clic.
+- Thème sombre : un favori actif ne se distinguait pas d'un favori inactif.
+
+### Limites connues
+- Aucun audit RGAA complet et aucun essai avec un lecteur d'écran réel.
+- Sur mobile, la fiche entreprise et la page Confidentialité débordent en largeur.
+
 ## [2.2.0] — 2026-12-27
 
 ### Ajouté

@@ -100,7 +100,7 @@ export function createFavoritesView(ctx) {
                     "div",
                     {},
                     statusBadge(ctx, f.status),
-                    h("h3", {}, displayName(ctx, f)),
+                    h("h3", { "aria-level": "2" }, displayName(ctx, f)),
                     f.minimized ? h("p", { class: "muted small", "data-testid": "favorite-minimized" }, t(`privacy.minimizedNote.${f.minimized}`)) : null,
                     h("p", { class: "muted" }, `SIREN ${f.siren}`)
                 ),

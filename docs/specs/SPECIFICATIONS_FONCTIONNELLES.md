@@ -2,8 +2,8 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.2.0 |
-| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Version de l'application | 2.3.0 |
+| Base analysée | Commit `78b8ec8` et évolutions 2.3.0 |
 | Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
@@ -64,6 +64,11 @@
   - [4.15 À propos](#415-à-propos)
     - [EF-APROP-01 : Connaître la version et l'état des API](#ef-aprop-01--connaître-la-version-et-létat-des-api)
     - [EF-APROP-02 : Signaler une anomalie](#ef-aprop-02--signaler-une-anomalie)
+  - [4.16 Accessibilité](#416-accessibilité)
+    - [EF-A11Y-01 : Utiliser l'application au clavier](#ef-a11y-01--utiliser-lapplication-au-clavier)
+    - [EF-A11Y-02 : Comprendre l'application avec un lecteur d'écran](#ef-a11y-02--comprendre-lapplication-avec-un-lecteur-décran)
+    - [EF-A11Y-03 : Lire les textes avec un contraste suffisant](#ef-a11y-03--lire-les-textes-avec-un-contraste-suffisant)
+    - [EF-A11Y-04 : Consulter la déclaration d'accessibilité](#ef-a11y-04--consulter-la-déclaration-daccessibilité)
 - [5. Règles transverses](#5-règles-transverses)
 - [6. Catalogue des messages](#6-catalogue-des-messages)
 - [7. Confidentialité](#7-confidentialité)
@@ -157,6 +162,7 @@ La barre de navigation donne accès à Recherche, À proximité, Favoris, Compar
 | À proximité | Chercher autour d'un point | `?view=nearby&lat=…&lon=…` | Menu, `g` puis `n` |
 | Exercices | S'entraîner avec le Labo QA | `?view=exercises` | Menu |
 | À propos | Version, état des API, nouveautés | `?view=about` | Menu, pied de page, `g` puis `a` |
+| Accessibilité | Déclaration d'accessibilité | `?view=accessibility` | Pied de page |
 | Confidentialité | Gérer ses données locales | `?view=privacy` | Pied de page, À propos, `g` puis `p` |
 
 ## 4. Fonctionnalités
@@ -1480,6 +1486,7 @@ Alors le thème "Système" s'applique
 | `/` | « Aller au champ de recherche » |
 | `?` | « Afficher cette aide » |
 | `g` puis `s`, `f`, `c`, `h`, `n`, `a`, `p` ou `o` | Recherche, favoris, comparaison, historique, proximité, à propos, confidentialité, accueil |
+| `z` | « Annuler la dernière suppression de favoris, tant que la barre « Annuler » est affichée » |
 | Échap | « Fermer une fenêtre ou une liste de suggestions » |
 
 **Règles de gestion**
@@ -1632,7 +1639,7 @@ Alors le compteur affiche « 1 sur 8 terminés », y compris après un rechargem
 # CA-APROP-01 (RG-APROP-01)
 Étant donné la vue À propos
 Quand elle s'affiche
-Alors la version 2.2.0 est visible
+Alors la version 2.3.0 est visible
 
 # CA-APROP-02 (RG-APROP-02)
 Étant donné que l'API de recherche est en erreur
@@ -1671,6 +1678,120 @@ Alors son texte ne contient pas "DUPONT"
 ```
 
 **Sélecteurs de test** : `report-open`, `report-dialog`, `report-title`, `report-severity`, `report-steps`, `report-expected`, `report-actual`, `report-preview`, `report-copy`, `report-github`, `report-close`
+
+### 4.16 Accessibilité
+
+Niveau visé : WCAG 2.2 AA. L'application n'a pas fait l'objet d'un audit RGAA.
+
+#### EF-A11Y-01 : Utiliser l'application au clavier
+
+**Besoin.** En tant qu'utilisateur sans souris, je veux tout faire au clavier.
+**Accès.** Partout : Tab, Entrée, Espace, flèches, Échap et raccourcis.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-A11Y-01 | Toutes les commandes sont atteintes avec Tab. Le focus est visible et n'est jamais caché sous l'en-tête | `styles.css` | [Vérifié] |
+| RG-A11Y-02 | Quand une zone est reconstruite, le focus revient sur le même bouton. À défaut, il va sur un autre bouton de la carte, puis sur l'élément voisin | `src/ui/focus-keeper.js`, `keepFocus` | [Vérifié] |
+| RG-A11Y-03 | Si l'élément activé disparaît sans équivalent, le focus va sur le titre de la vue | `src/app.js`, `focusView` | [Vérifié] |
+| RG-A11Y-04 | La touche `z` annule la dernière suppression de favoris tant que la barre « Annuler » est affichée | `src/core/shortcuts.js`, `resolveShortcut` | [Vérifié] |
+| RG-A11Y-05 | Échap ferme le menu mobile et rend le focus à son bouton. Tab ferme la liste de suggestions | `src/app.js`, `src/ui/autocomplete.js` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-A11Y-01 (RG-A11Y-02)
+Étant donné une carte de résultat
+Quand j'active son bouton ♥ avec Entrée
+Alors le favori est ajouté et le focus reste sur ce bouton
+
+# CA-A11Y-02 (RG-A11Y-04)
+Étant donné un favori que je viens de retirer
+Quand j'appuie sur z
+Alors il est restauré et le focus ne bouge pas
+```
+
+**Sélecteurs de test** : `undo-bar`, `menu-toggle`, `favorite-toggle`
+
+#### EF-A11Y-02 : Comprendre l'application avec un lecteur d'écran
+
+**Besoin.** En tant qu'utilisateur d'un lecteur d'écran, je veux comprendre la page et être informé de ce qui change.
+**Accès.** Partout.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-A11Y-06 | Chaque vue a un seul titre de niveau 1. Les blocs de la fiche, de la confidentialité, de l'historique et de la page À propos ont un titre de niveau 2 | `index.html`, `src/ui/views/detail.js` | [Vérifié] |
+| RG-A11Y-07 | Sont annoncés : le changement de vue, le nombre de résultats et de suggestions, la fiche chargée, les erreurs, les messages temporaires et la possibilité d'annuler | `src/app.js`, `src/ui/autocomplete.js`, `src/ui/views/detail.js` | [Vérifié] |
+| RG-A11Y-08 | Chaque zone défilante a un nom et peut recevoir le focus | `index.html`, `src/ui/line-chart.js` | [Vérifié] |
+| RG-A11Y-09 | Le bouton ♥ indique toujours l'état réel du favori, y compris dans « À proximité » | `src/ui/views/nearby.js`, `render` | [Vérifié] |
+| RG-A11Y-10 | Aucun essai n'a été fait avec un lecteur d'écran réel. La structure a été contrôlée dans le code et avec axe-core | Aucune | [À confirmer] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-A11Y-03 (RG-A11Y-07)
+Étant donné une fiche ouverte par son URL
+Quand elle est chargée
+Alors « Fiche chargée : BOULANGERIE DES TESTS » est annoncé
+
+# CA-A11Y-04 (RG-A11Y-09)
+Étant donné les résultats à proximité
+Quand j'active le bouton ♥ d'une carte
+Alors son attribut aria-pressed vaut "true"
+```
+
+**Sélecteurs de test** : `detail-directors`, `raw-response`, `finance-evolution`, `results-table`, `nearby-grid`
+
+#### EF-A11Y-03 : Lire les textes avec un contraste suffisant
+
+**Besoin.** En tant que personne malvoyante, je veux des textes contrastés dans les deux thèmes.
+**Accès.** Partout, en thème clair ou sombre, avec contraste normal ou renforcé.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-A11Y-11 | Le contraste des textes est d'au moins 4,5:1 (WCAG 1.4.3) | `styles.css` | [Vérifié] |
+| RG-A11Y-12 | Le contraste des bordures de champ est d'au moins 3:1 (WCAG 1.4.11) | `styles.css` | [Vérifié] |
+| RG-A11Y-13 | En thème sombre, un bouton actif (♥ ou filtre d'établissements) se distingue d'un bouton inactif | `styles.css` | [Lu dans le code] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-A11Y-05 (RG-A11Y-11)
+Étant donné chacun des 4 affichages (clair ou sombre, contraste normal ou renforcé)
+Quand axe-core analyse une page
+Alors aucune erreur "color-contrast" n'est signalée
+```
+
+**Sélecteurs de test** : `pref-theme`, `pref-contrast`
+
+#### EF-A11Y-04 : Consulter la déclaration d'accessibilité
+
+**Besoin.** En tant qu'utilisateur, je veux savoir ce qui est accessible, ce qui ne l'est pas et comment signaler un problème.
+**Accès.** Pied de page, « Accessibilité : non auditée », `?view=accessibility`.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-A11Y-14 | La page indique « Non auditée » et ne revendique aucune conformité | `index.html` | [Vérifié] |
+| RG-A11Y-15 | Elle liste ce qui a été vérifié, 4 limites connues et ce qui reste à vérifier | `index.html` | [Vérifié] |
+| RG-A11Y-16 | « Signaler une anomalie » ouvre le ticket prérempli (EF-APROP-02) | `src/ui/report-dialog.js`, `createReportDialog` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-A11Y-06 (RG-A11Y-14)
+Étant donné l'accueil
+Quand je clique sur "Accessibilité : non auditée"
+Alors la déclaration s'affiche avec l'état "Non auditée"
+```
+
+**Sélecteurs de test** : `footer-accessibility`, `accessibility-statement`, `accessibility-status`, `accessibility-checks`, `accessibility-limits`, `accessibility-report`
 
 ## 5. Règles transverses
 
@@ -1900,10 +2021,10 @@ Trois limites sont à connaître :
 
 | ID | Règle | Source | Preuve |
 |---|---|---|---|
-| RG-RES-23 | Toutes les commandes sont utilisables au clavier, avec un indicateur de focus visible | `styles.css` | [Lu dans le code] |
+| RG-RES-23 | Toutes les commandes sont utilisables au clavier, avec un indicateur de focus visible (EF-A11Y-01) | `styles.css` | [Vérifié] |
 | RG-RES-24 | Les nombres de résultats, les messages et les changements de vue sont annoncés aux lecteurs d'écran | `index.html` | [Lu dans le code] |
 | RG-RES-25 | Chaque graphique a une description textuelle. Les graphiques de l'analyse ont en plus un tableau équivalent, celui des finances un tableau voisin | `src/ui/charts.js`, `barChart` | [Vérifié] |
 | RG-RES-26 | Sous 930 pixels de large, la navigation passe dans un bouton « Menu » | `styles.css` | [Vérifié] |
 | RG-RES-27 | Sans JavaScript, la page affiche « Cette application nécessite JavaScript. » | `index.html` | [Lu dans le code] |
 
-Le niveau de conformité WCAG ou RGAA n'a pas été mesuré : aucun audit ne figure dans le dépôt [À confirmer].
+Le niveau de conformité WCAG ou RGAA n'est pas établi : seuls des contrôles automatiques et un parcours au clavier ont été faits (EF-A11Y-04) [À confirmer].

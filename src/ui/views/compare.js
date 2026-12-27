@@ -49,7 +49,7 @@ export function createCompareView(ctx) {
         const rows = defs.map(([label, get]) => ({ label, values: items.map(get) })).filter(row => !diffOnly || valuesDiffer(row.values));
         return h(
             "div",
-            { class: "compare-scroll", tabindex: "0", "aria-label": t("compare.scrollLabel") },
+            { class: "compare-scroll", role: "region", tabindex: "0", "aria-label": t("compare.scrollLabel") },
             h(
                 "table",
                 { class: "compare-table", "data-testid": "compare-table" },
@@ -99,7 +99,7 @@ export function createCompareView(ctx) {
                         "article",
                         { class: "compare-panel", "data-testid": `compare-panel-${c.siren}` },
                         h("p", { class: "eyebrow" }, t("compare.company", { n: i + 1 })),
-                        h("h3", {}, displayName(ctx, c)),
+                        h("h3", { "aria-level": "2" }, displayName(ctx, c)),
                         h("p", { class: "muted" }, `SIREN ${c.siren}`),
                         h(
                             "div",
@@ -185,7 +185,9 @@ export function createCompareView(ctx) {
             render();
         } catch (error) {
             if (isAbortError(error)) return;
-            replace($("#compareRoot"), h("div", { class: "state" }, ctx.errorMessage(error)));
+            const message = ctx.errorMessage(error);
+            ctx.announce(message);
+            replace($("#compareRoot"), h("div", { class: "state" }, message));
         }
     }
 

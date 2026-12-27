@@ -29,10 +29,13 @@ export function createUndoBar({ bar, message, button, timers, duration, focusAft
     bar.addEventListener("mouseleave", start);
     bar.addEventListener("focusin", stop);
     bar.addEventListener("focusout", start);
-    button.addEventListener("click", () => {
+    function run() {
         const undo = action;
         clear();
         undo?.();
+    }
+    button.addEventListener("click", () => {
+        run();
         focusAfter();
     });
 
@@ -44,6 +47,8 @@ export function createUndoBar({ bar, message, button, timers, duration, focusAft
             setHidden(bar, false);
             start();
         },
+        /** Annule depuis le clavier, sans déplacer le focus. */
+        run,
         clear
     };
 }

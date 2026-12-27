@@ -122,7 +122,7 @@ export function lineChart(dom, spec) {
         h("summary", {}, spec.tableLabel),
         h(
             "div",
-            { class: "table-scroll", tabindex: "0", "aria-label": spec.title },
+            { class: "table-scroll", role: "region", tabindex: "0", "aria-label": spec.title },
             h(
                 "table",
                 { "data-testid": `finance-table-${spec.id}` },

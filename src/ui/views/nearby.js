@@ -20,6 +20,8 @@ export function createNearbyView(ctx) {
     let query = nearbyDefaults();
     let page = 1;
     let totalPages = 0;
+    /** @type {(import("../../core/company.js").Company & { distanceKm?: number|null })[]} */
+    let shown = [];
     /** @type {AbortController|null} */
     let controller = null;
     let requestId = 0;
@@ -44,6 +46,7 @@ export function createNearbyView(ctx) {
     function state(message) {
         const el = $("#nearbyState");
         el.textContent = message;
+        if (message) ctx.announce(message);
         setHidden(el, !message);
     }
 
@@ -66,6 +69,21 @@ export function createNearbyView(ctx) {
         renderPoint();
     }
 
+    /** Les cartes suivent l'état des favoris : sans cela, le bouton ♥ gardait son ancien état (US-73). */
+    function render() {
+        replace(
+            $("#nearbyGrid"),
+            ...shown.map(c =>
+                companyCard(ctx, c, {
+                    isFavorite: ctx.actions.isFavorite(c.siren),
+                    onDetail: s => ctx.actions.openDetail(s),
+                    onFavorite: s => ctx.actions.toggleFavorite(s),
+                    onCompare: s => ctx.actions.addCompare(s)
+                })
+            )
+        );
+    }
+
     async function run() {
         if (query.lat === null || query.lon === null) return state(ctx.t("nearby.needPoint"));
         controller?.abort();
@@ -73,7 +91,8 @@ export function createNearbyView(ctx) {
         const mine = controller;
         const id = ++requestId;
         state(ctx.t("search.loading"));
-        replace($("#nearbyGrid"));
+        shown = [];
+        render();
         setHidden($("#nearbyPagination"), true);
         try {
             const result = await ctx.api.nearPoint(
@@ -92,17 +111,8 @@ export function createNearbyView(ctx) {
             totalPages = Math.max(1, result.totalPages);
             $("#nearbyCount").textContent = ctx.t("results.count", { count: result.total });
             state(sorted.length ? "" : ctx.t("nearby.empty"));
-            replace(
-                $("#nearbyGrid"),
-                ...sorted.map(c =>
-                    companyCard(ctx, c, {
-                        isFavorite: ctx.actions.isFavorite(c.siren),
-                        onDetail: s => ctx.actions.openDetail(s),
-                        onFavorite: s => ctx.actions.toggleFavorite(s),
-                        onCompare: s => ctx.actions.addCompare(s)
-                    })
-                )
-            );
+            shown = sorted;
+            render();
             $("#nearbyPageLabel").textContent = ctx.t("pagination.label", { page, max: totalPages });
             /** @type {HTMLButtonElement} */ ($("#nearbyPrev")).disabled = page <= 1;
             /** @type {HTMLButtonElement} */ ($("#nearbyNext")).disabled = page >= totalPages;
@@ -148,7 +158,13 @@ export function createNearbyView(ctx) {
             query = { ...readForm(), lat: roundCoordinate(city.lat, 4), lon: roundCoordinate(city.lon, 4), place: city.name };
             renderPoint();
         },
-        messages: () => ({ loading: ctx.t("autocomplete.loading"), empty: ctx.t("autocomplete.noCity"), error: ctx.t("autocomplete.error") })
+        messages: () => ({
+            loading: ctx.t("autocomplete.loading"),
+            empty: ctx.t("autocomplete.noCity"),
+            error: ctx.t("autocomplete.error"),
+            count: n => ctx.t("autocomplete.count", { count: n })
+        }),
+        announce: ctx.announce
     });
 
     $("#nearbyForm").addEventListener("submit", event => {
@@ -178,6 +194,7 @@ export function createNearbyView(ctx) {
     renderPoint();
 
     return {
+        render,
         /** @param {import("../../core/url-state.js").NearbyQuery} q */
         show(q) {
             writeForm(q);

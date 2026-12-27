@@ -2,8 +2,8 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.2.0 |
-| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Version de l'application | 2.3.0 |
+| Base analysée | Commit `78b8ec8` et évolutions 2.3.0 |
 | Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
@@ -292,7 +292,7 @@ Un cache mémoire séparé garde les entreprises reçues pendant la session (`co
 
 | Paramètre | Type | Valeurs admises | Défaut | Vues |
 |---|---|---|---|---|
-| `view` | Texte | `home`, `search`, `detail`, `favorites`, `compare`, `history`, `nearby`, `about`, `privacy`, `exercises` | `search` si `q` existe, sinon `home` | Toutes |
+| `view` | Texte | `home`, `search`, `detail`, `favorites`, `compare`, `history`, `nearby`, `about`, `privacy`, `exercises`, `accessibility` | `search` si `q` existe, sinon `home` | Toutes |
 | `lang` | Texte | `fr`, `en` | Préférence, sinon `fr` | Toutes |
 | `q` | Texte | 200 caractères lus, 100 acceptés | Vide | Recherche, fiche |
 | `cp`, `city`, `cityCode`, `naf`, `department`, `region`, `workforce`, `status`, `category`, `legal`, `section`, `caMin`, `caMax`, `netMin`, `netMax`, `person`, `firstNames` | Texte | Voir RG-FILT-01 à RG-FILT-12 | Vide | Recherche, fiche |
@@ -470,6 +470,9 @@ Le Labo QA remplace le transport HTTP avant le service worker : ses scénarios n
 | ET-ARCHI-19 | Le tableau de résultats indique le tri avec `aria-sort` | `src/ui/render.js`, `companyTable` | [Vérifié] |
 | ET-ARCHI-20 | Les deux dictionnaires contiennent les mêmes clés. Un test bloque tout oubli | `src/core/i18n.js`, `missingKeys` | [Vérifié] |
 | ET-ARCHI-21 | Les pluriels suivent `Intl.PluralRules`. Nombres, montants et dates suivent la langue | `src/core/i18n.js`, `createTranslator` | [Vérifié] |
+| ET-ARCHI-22 | `replace()` conserve le focus de la zone reconstruite. Toute vue doit l'utiliser plutôt que `replaceChildren` | `src/ui/focus-keeper.js`, `keepFocus` | [Vérifié] |
+| ET-ARCHI-23 | Les annonces passent par `ctx.announce` et une région toujours présente. Le toast masqué garde une taille nulle au lieu de `display: none` | `src/app.js`, `styles.css` | [Vérifié] |
+| ET-ARCHI-24 | Les couleurs de texte viennent des variables `--text`, `--muted` et `--link`. `--brand` est réservée aux fonds et aux tracés. Un test contrôle les contrastes des 4 affichages | `styles.css` | [Vérifié] |
 
 Le panneau du Labo QA n'est pas traduit : il reste en français.
 
@@ -525,7 +528,7 @@ La recherche `*` renvoie les 12 entreprises fictives.
 
 La Content-Security-Policy bloque `page.addScriptTag({ content })`. `page.evaluate` et `addInitScript` restent utilisables.
 
-**Liste complète des `data-testid`** (178, dont certains prennent une valeur variable notée `<…>`)
+**Liste complète des `data-testid`** (184, dont certains prennent une valeur variable notée `<…>`)
 
 | Zone | `data-testid` |
 |---|---|
@@ -539,11 +542,12 @@ La Content-Security-Policy bloque `page.addScriptTag({ content })`. `page.evalua
 | Recherche | `error-retry`, `identifier-warning`, `query-hint`, `query-input`, `search-button`, `search-form`, `search-state` |
 | Export | `export-column-<id>`, `export-columns`, `export-confirm`, `export-progress` |
 | Favoris | `favorite-ack`, `favorite-card-<siren>`, `favorite-changed-badge`, `favorite-changes`, `favorite-minimized`, `favorite-note`, `favorite-refresh`, `favorite-save-meta`, `favorite-tags`, `favorite-toggle`, `favorites-export`, `favorites-import`, `favorites-import-mode`, `favorites-progress`, `favorites-refresh`, `favorites-refresh-cancel`, `favorites-search`, `favorites-sort`, `favorites-tag-filter` |
-| Navigation | `footer-license`, `footer-privacy`, `lang-switch`, `menu-toggle`, `nav-about`, `nav-exercises`, `nav-nearby`, `report-open` |
+| Navigation | `footer-accessibility`, `footer-license`, `footer-privacy`, `lang-switch`, `menu-toggle`, `nav-about`, `nav-exercises`, `nav-nearby`, `report-open` |
 | Historique | `history-item`, `save-search-confirm`, `save-search-dialog`, `save-search-name`, `saved-search-item` |
 | Proximité | `nearby-form`, `nearby-grid`, `nearby-place`, `nearby-point`, `nearby-radius`, `nearby-state`, `nearby-submit`, `nearby-use-location`, `result-distance`, `result-osm-link` |
 | PWA | `offline-banner`, `update-available` |
 | Préférences | `pref-contrast`, `pref-density`, `pref-font-scale`, `pref-lang`, `pref-motion`, `pref-shortcuts`, `pref-theme`, `preferences-dialog`, `preferences-open`, `shortcuts-dialog` |
+| Accessibilité | `accessibility-checks`, `accessibility-limits`, `accessibility-report`, `accessibility-statement`, `accessibility-status` |
 | Exercices | `exercise-<id>`, `exercise-done`, `exercise-hint`, `exercise-start`, `exercises-list`, `exercises-status` |
 | Signalement | `report-actual`, `report-close`, `report-copy`, `report-dialog`, `report-expected`, `report-github`, `report-preview`, `report-severity`, `report-steps`, `report-title` |
 | Labo QA | `qa-lab-banner`, `qa-lab-latency`, `qa-lab-panel`, `qa-lab-scenario`, `qa-lab-storage` |
@@ -558,7 +562,7 @@ La Content-Security-Policy bloque `page.addScriptTag({ content })`. `page.evalua
 | ET-CI-04 | Le site publié ne contient ni tests, ni scripts, ni `node_modules` | `scripts/build-site.mjs` | [Lu dans le code] |
 | ET-CI-05 | Dependabot est désactivé volontairement | Commit `b55a676` | [Vérifié] |
 
-Mesure sur la version 2.2.0 : 470 tests réussis dans 21 fichiers. Couverture : 98,1 % des lignes, 90,9 % des branches.
+Mesure sur la version 2.3.0 : 493 tests réussis dans 23 fichiers. Couverture : 98,2 % des lignes, 91,1 % des branches.
 
 ```mermaid
 flowchart LR

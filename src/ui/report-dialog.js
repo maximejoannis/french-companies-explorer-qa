@@ -64,7 +64,7 @@ export function createReportDialog(ctx) {
         const ok = await ctx.copy(`# ${value("Title").trim()}\n\n${body()}`);
         $("#reportStatus").textContent = ctx.t(ok ? "report.copied" : "share.failed");
     });
-    $("#reportOpenBtn").addEventListener("click", open);
+    for (const id of ["#reportOpenBtn", "#accessibilityReportBtn"]) $(id).addEventListener("click", open);
 
     return { open, refresh };
 }

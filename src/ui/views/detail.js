@@ -36,6 +36,7 @@ export function createDetailView(ctx) {
     /** @param {string} message */
     function state(message) {
         replace($("#detailRoot"), h("div", { class: "state", "data-testid": "detail-state" }, message));
+        ctx.announce(message);
     }
 
     /**
@@ -137,7 +138,7 @@ export function createDetailView(ctx) {
         return h(
             "article",
             { class: "panel detail-section span-all" },
-            h("p", { class: "eyebrow" }, t("detail.establishments")),
+            h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.establishments")),
             summary,
             toolbar,
             h("div", { id: "establishmentList", class: "establishments" }, ...list),
@@ -153,7 +154,7 @@ export function createDetailView(ctx) {
             return h(
                 "article",
                 { class: "panel detail-section" },
-                h("p", { class: "eyebrow" }, t("detail.finances")),
+                h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.finances")),
                 h("p", { class: "muted", "data-testid": "detail-finances-empty" }, t("detail.noFinances"))
             );
         const table = h(
@@ -197,9 +198,9 @@ export function createDetailView(ctx) {
         return h(
             "article",
             { class: "panel detail-section" },
-            h("p", { class: "eyebrow" }, t("detail.finances")),
+            h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.finances")),
             chart,
-            h("div", { class: "table-scroll" }, table)
+            h("div", { class: "table-scroll", role: "region", tabindex: "0", "aria-label": t("detail.finances") }, table)
         );
     }
 
@@ -230,7 +231,7 @@ export function createDetailView(ctx) {
         return h(
             "article",
             { class: "panel detail-section", "data-testid": "detail-directors" },
-            h("p", { class: "eyebrow" }, t("detail.directors")),
+            h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.directors")),
             h("ul", { class: "plain-list" }, ...items),
             h("p", { class: "muted small" }, t("detail.directorsNotice"))
         );
@@ -293,7 +294,7 @@ export function createDetailView(ctx) {
                 h(
                     "article",
                     { class: "panel detail-side" },
-                    h("p", { class: "eyebrow" }, t("detail.identifiers")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.identifiers")),
                     h(
                         "dl",
                         { class: "definition" },
@@ -315,7 +316,7 @@ export function createDetailView(ctx) {
                 h(
                     "article",
                     { class: "panel detail-section" },
-                    h("p", { class: "eyebrow" }, t("detail.headOfficeTitle")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.headOfficeTitle")),
                     h("h3", {}, c.city || t("detail.location")),
                     h("p", {}, valueOrMissing(ctx, c.address, "detail.noAddress")),
                     h("p", { class: "muted" }, c.postalCode)
@@ -323,7 +324,7 @@ export function createDetailView(ctx) {
                 h(
                     "article",
                     { class: "panel detail-section" },
-                    h("p", { class: "eyebrow" }, t("detail.structure")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.structure")),
                     h(
                         "dl",
                         { class: "definition" },
@@ -339,13 +340,13 @@ export function createDetailView(ctx) {
                 h(
                     "article",
                     { class: "panel detail-section" },
-                    h("p", { class: "eyebrow" }, t("detail.creation")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.creation")),
                     h("h3", {}, valueOrMissing(ctx, c.creation))
                 ),
                 h(
                     "article",
                     { class: "panel detail-section" },
-                    h("p", { class: "eyebrow" }, t("detail.actions")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.actions")),
                     h(
                         "div",
                         { class: "actions" },
@@ -379,7 +380,7 @@ export function createDetailView(ctx) {
                 h(
                     "article",
                     { class: "panel detail-section span-all", "data-testid": "detail-labels" },
-                    h("p", { class: "eyebrow" }, t("detail.labels")),
+                    h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, t("detail.labels")),
                     h("div", { class: "actions" }, ...labels)
                 ),
                 financesSection(c),
@@ -415,6 +416,7 @@ export function createDetailView(ctx) {
             current = company;
             fromCache = false;
             renderCompany();
+            ctx.announce(ctx.t("detail.loaded", { name: displayName(ctx, company) }));
         } catch (error) {
             if (isAbortError(error) || mine !== controller) return;
             fallback(siren, ctx.errorMessage(error));

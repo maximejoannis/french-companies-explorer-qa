@@ -1,7 +1,7 @@
 // Service worker (module) — coquille mince, logique testée dans src/core/cache-strategy.js.
 import { isFresh, shellCacheKey, strategyFor, stripPersonalData } from "./src/core/cache-strategy.js";
 
-const VERSION = "2.2.0";
+const VERSION = "2.3.0";
 const SHELL_CACHE = `fce-shell-${VERSION}`;
 // v2 : les réponses mises en cache par la 2.1.0 contenaient des données non minimisées (anomalie #29).
 const API_CACHE = "fce-api-v2";

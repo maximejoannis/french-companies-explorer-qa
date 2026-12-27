@@ -1,5 +1,23 @@
 # Migration
 
+## 2.2.0 → 2.3.0
+
+| Changement | Impact pour les tests | Action recommandée |
+|---|---|---|
+| Le titre principal de chaque vue est annoncé au niveau 1 (`aria-level`), toujours dans une balise `h2` | `getByRole("heading", { level: 2 })` ne le trouve plus | Utiliser `level: 1`, ou seulement le nom |
+| Les intitulés de blocs (« FINANCES », « DIRIGEANTS »…) ont le rôle `heading` de niveau 2 | `getByRole("heading")` trouve plus d'éléments | Préciser le nom |
+| Nom accessible du bouton de langue : « EN – Switch to English » et « FR – Passer en français » | Recherche avec `exact: true` | Mettre à jour |
+| Après une action au clavier, le focus reste sur l'élément au lieu de revenir au `body` | Tests sur l'élément actif | Mettre à jour |
+| Nouveau raccourci `z` | Tests qui tapent `z` hors d'un champ | Mettre à jour |
+| `#routeAnnouncer` reçoit plus de messages (fiche chargée, suggestions, erreurs) | Tests sur son texte exact | Mettre à jour |
+| Le toast masqué reste dans le DOM avec une taille nulle, sans `display: none` | Aucun : `toBeHidden()` reste vrai | — |
+| Les messages de la liste de suggestions n'ont plus `role="status"` | `getByRole("status")` | Lire le texte de la liste ou `#routeAnnouncer` |
+| Nouvelle vue `accessibility`, nouveau bouton dans le pied de page | Tests qui comptent ses éléments | Mettre à jour |
+| Page À propos : 11 nouveautés au lieu de 10 | Tests qui les comptent | Mettre à jour |
+| Couleurs de texte et de bordure modifiées | Comparaisons d'images | Régénérer les références |
+
+Aucun `id` ni `data-testid` n'est supprimé ni renommé.
+
 ## 2.1.2 → 2.2.0
 
 | Changement | Impact pour les tests | Action recommandée |

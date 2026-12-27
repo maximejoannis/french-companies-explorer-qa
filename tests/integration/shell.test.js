@@ -358,7 +358,7 @@ describe("à propos (N-15)", () => {
         await settle();
         expect(app.text("[data-testid=about-version]")).toContain("2.0.0-test");
         expect(app.text("[data-testid=about-version]")).toContain("abcdef1234");
-        expect(app.$$("#aboutNews li")).toHaveLength(10);
+        expect(app.$$("#aboutNews li")).toHaveLength(11);
         app.click("#aboutApiCheckBtn");
         await until(() => app.$$("[data-api-ok]").length === 2);
         expect(app.$$("[data-api-ok=true]")).toHaveLength(2);

@@ -17,7 +17,7 @@ export const fr = {
     "nav.compare": "Comparer",
     "nav.history": "Historique",
     "nav.about": "À propos",
-    "nav.switchLang": "Switch to English",
+    "nav.switchLang": "EN – Switch to English",
     "nav.announce": "Page : {view}",
 
     "home.eyebrow": "QA TRAINING · DATA.GOUV.FR",
@@ -723,5 +723,41 @@ export const fr = {
     "exercise.contract.hint": "C’est la base d’un test de contrat : liste les champs attendus, puis vérifie leur présence et leur type.",
     "privacy.cat.exercises": "Exercices terminés",
     "about.news10":
-        "Exercices QA, réponse de l’API, ticket d’anomalie prérempli, annulation d’une suppression, évolution financière et ajout groupé aux favoris."
+        "Exercices QA, réponse de l’API, ticket d’anomalie prérempli, annulation d’une suppression, évolution financière et ajout groupé aux favoris.",
+    "nav.accessibility": "Accessibilité",
+    "footer.accessibility": "Accessibilité : non auditée",
+    "autocomplete.count.one": "{count} suggestion. Utilise les flèches haut et bas.",
+    "autocomplete.count.other": "{count} suggestions. Utilise les flèches haut et bas.",
+    "detail.loaded": "Fiche chargée : {name}",
+    "raw.loaded": "Réponse chargée.",
+    "evolution.loaded": "Évolution financière chargée.",
+    "undo.hint": "Suppression annulable pendant 10 secondes avec le bouton Annuler, en fin de page.",
+    "undo.hintKey": "Suppression annulable pendant 10 secondes avec la touche Z ou le bouton Annuler, en fin de page.",
+    "shortcuts.undo": "Annuler la dernière suppression de favoris, tant que la barre « Annuler » est affichée",
+    "a11y.eyebrow": "ACCESSIBILITÉ",
+    "a11y.title": "Déclaration d’accessibilité",
+    "a11y.intro":
+        "French Companies Explorer est un projet personnel d’entraînement à l’assurance qualité. Cette déclaration est volontaire. Le niveau visé est WCAG 2.2 AA. La méthode retenue pour un audit est celle du RGAA 4.1.",
+    "a11y.status": "ÉTAT DE CONFORMITÉ",
+    "a11y.statusValue": "Non auditée",
+    "a11y.statusText": "Aucun audit RGAA complet n’a été réalisé. La conformité n’est donc pas établie, et cette page ne la revendique pas.",
+    "a11y.checks": "CE QUI A ÉTÉ VÉRIFIÉ",
+    "a11y.check1": "Analyse automatique avec axe-core de toutes les pages et fenêtres, en thème clair et sombre, avec contraste normal et renforcé.",
+    "a11y.check2": "Parcours au clavier dans Chromium : ordre, visibilité et conservation du focus.",
+    "a11y.check3":
+        "Structure lue par les lecteurs d’écran : titres, noms des boutons, tableaux et annonces. Aucun essai n’a été fait avec un lecteur d’écran réel.",
+    "a11y.limits": "LIMITES CONNUES",
+    "a11y.toConfirm": "À VÉRIFIER",
+    "a11y.confirm1": "Le parcours complet avec NVDA, JAWS ou VoiceOver.",
+    "a11y.confirm2": "Les 106 critères du RGAA, un par un.",
+    "a11y.confirm3": "Les autres navigateurs que Chromium.",
+    "a11y.contact": "SIGNALER UN PROBLÈME",
+    "a11y.contactText": "Un contenu ou une fonction t’est inaccessible ? Décris la page, ce que tu voulais faire et l’outil que tu utilises.",
+    "a11y.date": "Déclaration établie le 27 décembre 2026 pour la version 2.3.0.",
+    "about.news11": "Accessibilité : navigation au clavier, lecteurs d’écran, contrastes et déclaration.",
+    "a11y.limit1":
+        "Sur un écran étroit ou avec un zoom de 400 %, la fiche entreprise et la page Confidentialité demandent un défilement horizontal (WCAG 1.4.10).",
+    "a11y.limit2": "La barre « Annuler » disparaît après 10 secondes, sauf au survol ou quand son bouton a le focus. Ce délai n’est pas réglable (WCAG 2.2.1).",
+    "a11y.limit3": "Le panneau du Labo QA est en français, même quand l’interface est en anglais.",
+    "a11y.limit4": "Dans les graphiques financiers, la lecture au survol demande une souris. Les mêmes valeurs sont dans un tableau."
 };

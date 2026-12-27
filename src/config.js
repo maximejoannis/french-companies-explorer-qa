@@ -6,7 +6,7 @@
  * `include` uniquement avec `minimal=true`, recherche SIREN/SIRET => filtres ignorés.
  */
 
-export const APP_VERSION = "2.2.0";
+export const APP_VERSION = "2.3.0";
 
 export const ISSUES_URL = "https://github.com/maximejoannis/french-companies-explorer-qa/issues";
 
@@ -76,7 +76,7 @@ export const LEGACY_KEYS = Object.freeze({
 export const SORT_MODES = Object.freeze(["relevance", "name-asc", "name-desc", "creation-newest", "creation-oldest", "status", "distance"]);
 export const STATUS_VALUES = Object.freeze(["", "A", "C"]);
 export const CATEGORY_VALUES = Object.freeze(["", "PME", "ETI", "GE"]);
-export const VIEWS = Object.freeze(["home", "search", "detail", "favorites", "compare", "history", "nearby", "about", "privacy", "exercises"]);
+export const VIEWS = Object.freeze(["home", "search", "detail", "favorites", "compare", "history", "nearby", "about", "privacy", "exercises", "accessibility"]);
 /** Durées de conservation de l'historique proposées (jours ; 0 = sans limite). */
 export const RETENTION_OPTIONS = Object.freeze([30, 90, 365, 0]);
 export const LANGS = Object.freeze(["fr", "en"]);

@@ -19,6 +19,7 @@ export function resolveShortcut(event, context) {
     }
     if (event.key === "/") return { action: { action: "focus-search" }, pendingGo: false };
     if (event.key === "?") return { action: { action: "help" }, pendingGo: false };
+    if (event.key === "z") return { action: { action: "undo" }, pendingGo: false };
     if (event.key === "g") return { action: null, pendingGo: true };
     return { action: null, pendingGo: false };
 }
