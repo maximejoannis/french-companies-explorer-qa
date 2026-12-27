@@ -2,9 +2,9 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.1.2 |
-| Base analysée | Commit `5d31dbb` et correctifs 2.1.2 |
-| Date | 26/12/2026 |
+| Version de l'application | 2.2.0 |
+| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
 > Les règles métier (`RG-…`) sont définies dans [SPECIFICATIONS_FONCTIONNELLES.md](SPECIFICATIONS_FONCTIONNELLES.md) et les écarts (`EC-nn`) dans [ECARTS_ET_QUESTIONS.md](ECARTS_ET_QUESTIONS.md). Les marqueurs de preuve ont le même sens dans les trois documents.
@@ -190,7 +190,7 @@ sequenceDiagram
 | ID | Appel | Paramètres | Usage |
 |---|---|---|---|
 | ET-API-01 | `GET /search` | Voir 4.2 | Recherche, analyse, export |
-| ET-API-02 | `GET /search` | `q=<siren>`, `per_page=1`, `limite_matching_etablissements=100` | Fiche, comparaison partagée, veille |
+| ET-API-02 | `GET /search` | `q=<siren>`, `per_page=1`, `limite_matching_etablissements=100` | Fiche, réponse de l'API, comparaison partagée, évolution financière, veille |
 | ET-API-03 | `GET /search` | `q`, `per_page=5`, `minimal=true`, `include=siege` | Suggestions, sans relance |
 | ET-API-04 | `GET /near_point` | `lat`, `long`, `radius`, `page`, `per_page=25`, `activite_principale`, `section_activite_principale` | Proximité |
 | ET-API-05 | `GET /communes` | `nom`, `boost=population`, `fields=nom,code,codesPostaux,centre`, `limit=8` | Communes, une relance |
@@ -283,6 +283,7 @@ Exceptions au nombre de relances : 0 pour les suggestions d'entreprises et le te
 | `favorites`, `favoriteMeta` | Favoris, notes et tags | Oui |
 | `compare` | Instantanés comparés | Oui |
 | `history`, `saved` | Historique, recherches sauvegardées | Oui |
+| `exercises` | Identifiants des exercices terminés | Oui |
 | `search` | Statut, type d'erreur, critères, page, entreprises, total, nombre de pages | Non |
 
 Un cache mémoire séparé garde les entreprises reçues pendant la session (`companyCache` dans `src/app.js`).
@@ -291,7 +292,7 @@ Un cache mémoire séparé garde les entreprises reçues pendant la session (`co
 
 | Paramètre | Type | Valeurs admises | Défaut | Vues |
 |---|---|---|---|---|
-| `view` | Texte | `home`, `search`, `detail`, `favorites`, `compare`, `history`, `nearby`, `about`, `privacy` | `search` si `q` existe, sinon `home` | Toutes |
+| `view` | Texte | `home`, `search`, `detail`, `favorites`, `compare`, `history`, `nearby`, `about`, `privacy`, `exercises` | `search` si `q` existe, sinon `home` | Toutes |
 | `lang` | Texte | `fr`, `en` | Préférence, sinon `fr` | Toutes |
 | `q` | Texte | 200 caractères lus, 100 acceptés | Vide | Recherche, fiche |
 | `cp`, `city`, `cityCode`, `naf`, `department`, `region`, `workforce`, `status`, `category`, `legal`, `section`, `caMin`, `caMax`, `netMin`, `netMax`, `person`, `firstNames` | Texte | Voir RG-FILT-01 à RG-FILT-12 | Vide | Recherche, fiche |
@@ -347,6 +348,7 @@ Un cache mémoire séparé garde les entreprises reçues pendant la session (`co
 | Note et tags | `{ siren: { note, tags[] } }` | `sanitizeMetaMap` |
 | Entrée d'historique | Critères sans dirigeant, `at` | `sanitizeHistoryEntry` |
 | Recherche sauvegardée | Critères sans dirigeant, `id`, `name`, `createdAt` | `sanitizeSavedSearch` |
+| Exercices terminés | Liste d'identifiants connus | `sanitizeExercises` |
 | Préférences | `theme`, `contrast`, `density`, `motion`, `fontScale`, `shortcuts`, `resultsView`, `lang`, `retentionDays`, `minimizePersonal` | `sanitizePrefs` |
 
 Sources : `src/core/company.js` et `src/core/schema.js`.
@@ -361,6 +363,7 @@ Sources : `src/core/company.js` et `src/core/schema.js`.
 | `fce:v2:history` | Historique | 12 | RG-RGPD-06 | Vue Historique, Confidentialité |
 | `fce:v2:saved-searches` | Recherches sauvegardées | 12 | Jusqu'à suppression | Vue Historique, Confidentialité |
 | `fce:v2:prefs` | Préférences | 1 | Jusqu'à suppression | Confidentialité |
+| `fce:v2:exercises` | Exercices terminés | 8 | Jusqu'à suppression | Vue Exercices, Confidentialité |
 | `fce:v2:migrated` | Date de migration v1 | 1 | Jusqu'à l'effacement total | Effacement total |
 | `fce:v2:probe` | Test d'accès | 1 | Quelques instants | Automatique |
 | `fce:qa` (session) | Réglages du Labo QA | 1 | Durée de l'onglet | Fermeture, effacement total |
@@ -379,7 +382,7 @@ Sources : `src/core/company.js` et `src/core/schema.js`.
 |---|---|---|
 | Export CSV | `entreprises-<périmètre>-<recherche>.csv` | UTF-8 avec BOM, séparateur `;`, fins de ligne CRLF, toutes les cellules entre guillemets |
 | Export JSON | `entreprises-<périmètre>-<recherche>.json` | Tableau d'objets, une clé par colonne choisie |
-| Favoris | `favoris-fce-AAAA-MM-JJ.json` | `{ schema: "fce-favorites", version: 2, exportedAt, items[] }` |
+| Favoris | `favoris-fce-AAAA-MM-JJ.json`, `undo-bar`, `undo-button`, `undo-message`, `{ schema: "fce-favorites", version: 2, exportedAt, items[] }` |
 | Données personnelles | `mes-donnees-fce-AAAA-MM-JJ.json` | `{ schema: "fce-personal-data", version: 1, app, exportedAt, notice, data }` |
 
 | ID | Exigence | Source | Preuve |
@@ -522,25 +525,27 @@ La recherche `*` renvoie les 12 entreprises fictives.
 
 La Content-Security-Policy bloque `page.addScriptTag({ content })`. `page.evaluate` et `addInitScript` restent utilisables.
 
-**Liste complète des `data-testid`** (134, dont certains prennent une valeur variable notée `<…>`)
+**Liste complète des `data-testid`** (178, dont certains prennent une valeur variable notée `<…>`)
 
 | Zone | `data-testid` |
 |---|---|
 | À propos | `about-api-status`, `about-version` |
 | Filtres | `active-filters`, `advanced-filters-count`, `filter-category`, `filter-label-<clé>`, `filter-labels`, `filter-legal-form`, `filter-net-max`, `filter-net-min`, `filter-person`, `filter-person-first-names`, `filter-revenue-max`, `filter-revenue-min`, `filter-section` |
 | Analyse | `analytics-cancel`, `analytics-chart-<axe>`, `analytics-pages`, `analytics-panel`, `analytics-progress`, `analytics-table-<axe>`, `analytics-toggle` |
-| Résultats | `company-card-<siren>`, `local-filter`, `results-grid`, `results-stats`, `results-table`, `sort-select`, `view-toggle` |
-| Comparaison | `compare-diff-only`, `compare-move-left`, `compare-move-right`, `compare-panel-<siren>`, `compare-share`, `compare-table` |
-| Fiche | `copy-vat`, `detail-cached`, `detail-directors`, `detail-finances-chart`, `detail-finances-empty`, `detail-finances-table`, `detail-labels`, `detail-partial-diffusion`, `detail-state`, `detail-vat`, `establishments-pagination`, `establishments-summary`, `establishments-unavailable`, `print-detail` |
+| Résultats | `company-card-<siren>`, `local-filter`, `results-grid`, `results-stats`, `results-table`, `select-<siren>`, `select-all`, `selection-add`, `selection-bar`, `selection-clear`, `selection-count`, `sort-select`, `view-toggle` |
+| Comparaison | `compare-diff-only`, `compare-move-left`, `compare-move-right`, `compare-panel-<siren>`, `compare-share`, `compare-table`, `evolution-empty`, `evolution-error`, `evolution-index`, `evolution-retry`, `evolution-show`, `evolution-single-year`, `finance-chart-<grandeur>`, `finance-evolution`, `finance-readout-<grandeur>`, `finance-table-<grandeur>` |
+| Fiche | `copy-vat`, `detail-cached`, `detail-directors`, `detail-finances-chart`, `detail-finances-empty`, `detail-finances-table`, `detail-labels`, `detail-partial-diffusion`, `detail-state`, `detail-vat`, `establishments-pagination`, `establishments-summary`, `establishments-unavailable`, `print-detail`, `raw-copy`, `raw-error`, `raw-hide`, `raw-json`, `raw-load`, `raw-response`, `raw-url` |
 | Confidentialité | `erase-ack`, `erase-cancel`, `erase-confirm`, `erase-dialog`, `privacy-count-<cat>`, `privacy-erase-<cat>`, `privacy-erase-all`, `privacy-export`, `privacy-inventory`, `privacy-legal`, `privacy-license-link`, `privacy-minimize`, `privacy-recipients`, `privacy-retention`, `privacy-status`, `privacy-summary`, `privacy-total-size` |
 | Recherche | `error-retry`, `identifier-warning`, `query-hint`, `query-input`, `search-button`, `search-form`, `search-state` |
 | Export | `export-column-<id>`, `export-columns`, `export-confirm`, `export-progress` |
 | Favoris | `favorite-ack`, `favorite-card-<siren>`, `favorite-changed-badge`, `favorite-changes`, `favorite-minimized`, `favorite-note`, `favorite-refresh`, `favorite-save-meta`, `favorite-tags`, `favorite-toggle`, `favorites-export`, `favorites-import`, `favorites-import-mode`, `favorites-progress`, `favorites-refresh`, `favorites-refresh-cancel`, `favorites-search`, `favorites-sort`, `favorites-tag-filter` |
-| Navigation | `footer-license`, `footer-privacy`, `lang-switch`, `menu-toggle`, `nav-about`, `nav-nearby` |
+| Navigation | `footer-license`, `footer-privacy`, `lang-switch`, `menu-toggle`, `nav-about`, `nav-exercises`, `nav-nearby`, `report-open` |
 | Historique | `history-item`, `save-search-confirm`, `save-search-dialog`, `save-search-name`, `saved-search-item` |
 | Proximité | `nearby-form`, `nearby-grid`, `nearby-place`, `nearby-point`, `nearby-radius`, `nearby-state`, `nearby-submit`, `nearby-use-location`, `result-distance`, `result-osm-link` |
 | PWA | `offline-banner`, `update-available` |
 | Préférences | `pref-contrast`, `pref-density`, `pref-font-scale`, `pref-lang`, `pref-motion`, `pref-shortcuts`, `pref-theme`, `preferences-dialog`, `preferences-open`, `shortcuts-dialog` |
+| Exercices | `exercise-<id>`, `exercise-done`, `exercise-hint`, `exercise-start`, `exercises-list`, `exercises-status` |
+| Signalement | `report-actual`, `report-close`, `report-copy`, `report-dialog`, `report-expected`, `report-github`, `report-preview`, `report-severity`, `report-steps`, `report-title` |
 | Labo QA | `qa-lab-banner`, `qa-lab-latency`, `qa-lab-panel`, `qa-lab-scenario`, `qa-lab-storage` |
 
 ## 15. Qualité, CI/CD et exploitation
@@ -553,7 +558,7 @@ La Content-Security-Policy bloque `page.addScriptTag({ content })`. `page.evalua
 | ET-CI-04 | Le site publié ne contient ni tests, ni scripts, ni `node_modules` | `scripts/build-site.mjs` | [Lu dans le code] |
 | ET-CI-05 | Dependabot est désactivé volontairement | Commit `b55a676` | [Vérifié] |
 
-Mesure sur la version 2.1.2 : 439 tests réussis dans 19 fichiers. Couverture : 97,8 % des lignes, 91,4 % des branches.
+Mesure sur la version 2.2.0 : 470 tests réussis dans 21 fichiers. Couverture : 98,1 % des lignes, 90,9 % des branches.
 
 ```mermaid
 flowchart LR
@@ -628,6 +633,7 @@ Valeurs de `LIMITS` dans `src/config.js`.
 | `establishmentsPageSize` | 10 | établissements par page | RG-FICHE-10 |
 | `detailEstablishmentsLimit` | 100 | établissements demandés | RG-FICHE-11 |
 | `toastDurationMs` | 2600 | ms | RG-RES-19 |
+| `undoDurationMs` | 10000 | ms | RG-FAV-18 |
 | `autocompleteDelayMs` | 300 | ms | RG-RECH-09 |
 | `cityAutocompleteDelayMs` | 250 | ms | RG-FILT-15 |
 | `geolocationDecimals` | 2 | décimales | RG-PROX-03 |

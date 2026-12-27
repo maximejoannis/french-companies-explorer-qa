@@ -6,7 +6,9 @@
  * `include` uniquement avec `minimal=true`, recherche SIREN/SIRET => filtres ignorés.
  */
 
-export const APP_VERSION = "2.1.2";
+export const APP_VERSION = "2.2.0";
+
+export const ISSUES_URL = "https://github.com/maximejoannis/french-companies-explorer-qa/issues";
 
 export const API = Object.freeze({
     search: "https://recherche-entreprises.api.gouv.fr/search",
@@ -43,6 +45,7 @@ export const LIMITS = Object.freeze({
     establishmentsPageSize: 10,
     detailEstablishmentsLimit: 100,
     toastDurationMs: 2600,
+    undoDurationMs: 10000,
     autocompleteDelayMs: 300,
     cityAutocompleteDelayMs: 250,
     geolocationDecimals: 2
@@ -56,7 +59,8 @@ export const STORAGE_KEYS = Object.freeze({
     history: "history",
     saved: "saved-searches",
     compare: "compare",
-    prefs: "prefs"
+    prefs: "prefs",
+    exercises: "exercises"
 });
 
 /** Clés de la v1.1.1, lues une seule fois pour la migration. */
@@ -72,7 +76,7 @@ export const LEGACY_KEYS = Object.freeze({
 export const SORT_MODES = Object.freeze(["relevance", "name-asc", "name-desc", "creation-newest", "creation-oldest", "status", "distance"]);
 export const STATUS_VALUES = Object.freeze(["", "A", "C"]);
 export const CATEGORY_VALUES = Object.freeze(["", "PME", "ETI", "GE"]);
-export const VIEWS = Object.freeze(["home", "search", "detail", "favorites", "compare", "history", "nearby", "about", "privacy"]);
+export const VIEWS = Object.freeze(["home", "search", "detail", "favorites", "compare", "history", "nearby", "about", "privacy", "exercises"]);
 /** Durées de conservation de l'historique proposées (jours ; 0 = sans limite). */
 export const RETENTION_OPTIONS = Object.freeze([30, 90, 365, 0]);
 export const LANGS = Object.freeze(["fr", "en"]);

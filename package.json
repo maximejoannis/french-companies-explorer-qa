@@ -1,6 +1,6 @@
 {
     "name": "french-companies-explorer-qa",
-    "version": "2.1.2",
+    "version": "2.2.0",
     "private": true,
     "description": "Application d'entraînement QA : recherche d'entreprises françaises via l'API Recherche d'Entreprises (data.gouv.fr).",
     "type": "module",

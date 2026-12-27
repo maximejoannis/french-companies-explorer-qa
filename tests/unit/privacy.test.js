@@ -87,7 +87,15 @@ describe("conservation limitée (RGPD art. 5.1.e)", () => {
 });
 
 describe("inventaire et portabilité (RGPD art. 15 et 20)", () => {
-    const state = { favorites: [{ siren: "1" }], favoriteMeta: { 1: { note: "n" } }, compare: [], history: [{}, {}], saved: [], prefs: { theme: "dark" } };
+    const state = {
+        favorites: [{ siren: "1" }],
+        favoriteMeta: { 1: { note: "n" } },
+        compare: [],
+        history: [{}, {}],
+        saved: [],
+        prefs: { theme: "dark" },
+        exercises: ["nominal"]
+    };
     it("reconnaît uniquement les clés de l'application", () => {
         expect(isAppStorageKey("fce:v2:favorites")).toBe(true);
         expect(isAppStorageKey("fce_theme")).toBe(true);
@@ -109,7 +117,7 @@ describe("inventaire et portabilité (RGPD art. 15 et 20)", () => {
         const data = JSON.parse(buildPersonalDataExport(state, "2026-10-11T00:00:00Z", "2.1.0"));
         expect(data.schema).toBe(PERSONAL_EXPORT_SCHEMA);
         expect(data.app).toBe("French Companies Explorer 2.1.0");
-        expect(Object.keys(data.data)).toEqual(["favorites", "favoriteMeta", "compare", "history", "savedSearches", "preferences"]);
+        expect(Object.keys(data.data)).toEqual(["favorites", "favoriteMeta", "compare", "history", "savedSearches", "preferences", "exercises"]);
         expect(data.data.history).toHaveLength(2);
     });
 });

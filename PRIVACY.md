@@ -29,6 +29,7 @@ French Companies Explorer est un **projet personnel, non commercial**, d'entraî
 | Historique | Critères de recherche (sans le nom de dirigeant) et date | **90 jours par défaut** (30, 90, 365 jours ou sans limite) — purge automatique | Page Historique ou Confidentialité |
 | Recherches sauvegardées | Nom donné et critères (sans le nom de dirigeant) | Jusqu'à suppression | Page Historique ou Confidentialité |
 | Préférences | Thème, langue, contraste, densité, durée de conservation… | Jusqu'à suppression | Page Confidentialité |
+| Exercices QA | Identifiants des exercices marqués « Terminé » | Jusqu'à suppression | Page Exercices ou Confidentialité |
 | Cache hors ligne | Interface et dernières recherches avec leurs réponses, **sans les dirigeants, ni le nom et l'adresse des entrepreneurs individuels et des entreprises en diffusion partielle**. Recherches à proximité ou par dirigeant : jamais mises en cache | Réponses API : 24 h, purgées automatiquement | « Effacer toutes mes données » |
 | Labo QA (`?qa=1`) | Scénario de test choisi | Durée de l'onglet (sessionStorage) | Fermeture de l'onglet ou effacement total |
 
@@ -46,6 +47,8 @@ Ces stockages servent uniquement à des fonctions demandées par l'utilisateur o
 | OpenStreetMap, Annuaire des Entreprises | Adresse IP, page consultée | Uniquement si tu cliques sur un lien externe |
 
 Un nom de dirigeant saisi dans les filtres apparaît dans l'URL de la recherche : il peut donc rester dans l'historique du navigateur et dans les liens que tu partages. Un nom tapé dans le champ de recherche principal est traité comme n'importe quel mot-clé, donc conservé dans l'historique.
+
+Le bouton « Signaler une anomalie » n'envoie rien : il prépare un ticket que tu copies ou que tu ouvres dans GitHub. À l'ouverture, GitHub reçoit ton texte, la version, l'URL, la date, ton navigateur et la taille de la fenêtre. Le nom de dirigeant et la position sont retirés de l'URL. Un ticket publié est public.
 
 La police d'écriture est hébergée sur le site : aucune requête n'est envoyée à Google Fonts.
 

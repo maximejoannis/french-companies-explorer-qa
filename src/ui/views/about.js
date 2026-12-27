@@ -38,7 +38,7 @@ export function createAboutView(ctx) {
     }
 
     function renderNews() {
-        replace($("#aboutNews"), ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => h("li", {}, ctx.t(`about.news${i}`))));
+        replace($("#aboutNews"), ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => h("li", {}, ctx.t(`about.news${i}`))));
     }
 
     async function checkApis() {

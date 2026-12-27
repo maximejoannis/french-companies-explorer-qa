@@ -5,6 +5,7 @@ import { formatEuro, formatPercent } from "../../core/finances.js";
 import { isAbortError } from "../../services/http.js";
 import { columnChart } from "../charts.js";
 import { isNode } from "../dom.js";
+import { createRawPanel } from "../raw-panel.js";
 import { activityText, displayName, favoriteButton, legalLabel, statusBadge, valueOrMissing, workforceLabel } from "../render.js";
 
 /**
@@ -23,6 +24,7 @@ export function officialUrl(siren) {
 export function createDetailView(ctx) {
     const { dom } = ctx;
     const { h, $, replace } = dom;
+    const rawPanel = createRawPanel(ctx);
     /** @type {AbortController|null} */
     let controller = null;
     /** @type {Company|null} */
@@ -382,7 +384,8 @@ export function createDetailView(ctx) {
                 ),
                 financesSection(c),
                 directorsSection(c),
-                establishmentsSection(c)
+                establishmentsSection(c),
+                rawPanel.section(c.siren)
             )
         );
     }

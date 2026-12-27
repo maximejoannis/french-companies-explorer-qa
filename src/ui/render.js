@@ -5,6 +5,7 @@ import { formatDistance, osmUrl } from "../core/geo.js";
 
 /**
  * @typedef {import("../core/company.js").Company & { distanceKm?: number|null }} Company
+ * @typedef {{ has: (siren: string) => boolean, toggle: (siren: string, checked: boolean) => void }} Selection
  * @typedef {{ dom: import("./dom.js").Dom, t: (k: string, v?: Record<string, unknown>) => string, locale: () => string }} RenderCtx
  */
 
@@ -95,10 +96,27 @@ export function activityText(ctx, c) {
 }
 
 /**
+ * Case de sélection d'un résultat (US-68).
+ * @param {RenderCtx} ctx
+ * @param {Company} c
+ * @param {Selection} selection
+ */
+function selectBox(ctx, c, selection) {
+    return ctx.dom.h("input", {
+        type: "checkbox",
+        class: "select-box",
+        checked: selection.has(c.siren),
+        "data-testid": `select-${c.siren}`,
+        "aria-label": ctx.t("selection.one", { name: displayName(ctx, c) }),
+        onchange: (/** @type {Event} */ event) => selection.toggle(c.siren, /** @type {HTMLInputElement} */ (event.target).checked)
+    });
+}
+
+/**
  * Carte entreprise (structure et attributs data-* de la v1.1.1 conservés pour Playwright).
  * @param {RenderCtx} ctx
  * @param {Company} c
- * @param {{ isFavorite: boolean, onDetail: (s: string) => void, onFavorite: (s: string) => void, onCompare: (s: string) => void }} opts
+ * @param {{ isFavorite: boolean, onDetail: (s: string) => void, onFavorite: (s: string) => void, onCompare: (s: string) => void, selection?: Selection }} opts
  */
 export function companyCard(ctx, c, opts) {
     const { h } = ctx.dom;
@@ -133,7 +151,14 @@ export function companyCard(ctx, c, opts) {
         h(
             "div",
             { class: "company-top" },
-            h("div", {}, statusBadge(ctx, c.status), h("h3", {}, displayName(ctx, c)), h("p", { class: "muted" }, `SIREN ${c.siren}`)),
+            h(
+                "div",
+                {},
+                opts.selection ? selectBox(ctx, c, opts.selection) : null,
+                statusBadge(ctx, c.status),
+                h("h3", {}, displayName(ctx, c)),
+                h("p", { class: "muted" }, `SIREN ${c.siren}`)
+            ),
             fav
         ),
         h(
@@ -162,7 +187,7 @@ export function companyCard(ctx, c, opts) {
  * Vue tableau triable des résultats (aria-sort sur l'en-tête actif).
  * @param {RenderCtx} ctx
  * @param {Company[]} list
- * @param {{ sort: string, onSort: (mode: string) => void, onDetail: (s: string) => void }} opts
+ * @param {{ sort: string, onSort: (mode: string) => void, onDetail: (s: string) => void, selection?: Selection }} opts
  */
 export function companyTable(ctx, list, opts) {
     const { h } = ctx.dom;
@@ -205,6 +230,7 @@ export function companyTable(ctx, list, opts) {
                     h(
                         "td",
                         {},
+                        opts.selection ? selectBox(ctx, c, opts.selection) : null,
                         h(
                             "button",
                             { type: "button", class: "link-button", "data-detail": c.siren, onclick: () => opts.onDetail(c.siren) },

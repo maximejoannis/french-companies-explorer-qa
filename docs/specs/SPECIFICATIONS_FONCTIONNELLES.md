@@ -2,9 +2,9 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.1.2 |
-| Base analysée | Commit `5d31dbb` et correctifs 2.1.2 |
-| Date | 26/12/2026 |
+| Version de l'application | 2.2.0 |
+| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
 > Ce document décrit l'application **telle qu'elle fonctionne**, écarts compris. Les écarts (`EC-nn`) sont détaillés dans [ECARTS_ET_QUESTIONS.md](ECARTS_ET_QUESTIONS.md), les mécanismes (`ET-…`) dans [SPECIFICATIONS_TECHNIQUES.md](SPECIFICATIONS_TECHNIQUES.md).
@@ -27,18 +27,22 @@
     - [EF-RES-02 : Trier et filtrer la page affichée](#ef-res-02--trier-et-filtrer-la-page-affichée)
     - [EF-RES-03 : Parcourir les pages](#ef-res-03--parcourir-les-pages)
     - [EF-RES-04 : Partager une recherche](#ef-res-04--partager-une-recherche)
+    - [EF-RES-05 : Ajouter plusieurs résultats aux favoris](#ef-res-05--ajouter-plusieurs-résultats-aux-favoris)
   - [4.4 Analyse graphique](#44-analyse-graphique)
     - [EF-ANA-01 : Analyser la répartition des résultats](#ef-ana-01--analyser-la-répartition-des-résultats)
   - [4.5 Fiche entreprise](#45-fiche-entreprise)
     - [EF-FICHE-01 : Consulter la fiche d'une entreprise](#ef-fiche-01--consulter-la-fiche-dune-entreprise)
     - [EF-FICHE-02 : Consulter les établissements](#ef-fiche-02--consulter-les-établissements)
+    - [EF-FICHE-03 : Consulter la réponse de l'API](#ef-fiche-03--consulter-la-réponse-de-lapi)
   - [4.6 Favoris](#46-favoris)
     - [EF-FAV-01 : Ajouter et retirer un favori](#ef-fav-01--ajouter-et-retirer-un-favori)
     - [EF-FAV-02 : Organiser ses favoris](#ef-fav-02--organiser-ses-favoris)
     - [EF-FAV-03 : Exporter et importer ses favoris](#ef-fav-03--exporter-et-importer-ses-favoris)
     - [EF-FAV-04 : Suivre les changements d'un favori](#ef-fav-04--suivre-les-changements-dun-favori)
+    - [EF-FAV-05 : Annuler une suppression](#ef-fav-05--annuler-une-suppression)
   - [4.7 Comparaison](#47-comparaison)
     - [EF-COMP-01 : Comparer des entreprises](#ef-comp-01--comparer-des-entreprises)
+    - [EF-COMP-02 : Comparer l'évolution financière](#ef-comp-02--comparer-lévolution-financière)
   - [4.8 Historique](#48-historique)
     - [EF-HIST-01 : Retrouver ses recherches récentes](#ef-hist-01--retrouver-ses-recherches-récentes)
     - [EF-HIST-02 : Sauvegarder une recherche](#ef-hist-02--sauvegarder-une-recherche)
@@ -56,8 +60,10 @@
     - [EF-PWA-01 : Installer l'application et l'utiliser hors ligne](#ef-pwa-01--installer-lapplication-et-lutiliser-hors-ligne)
   - [4.14 Labo QA](#414-labo-qa)
     - [EF-QA-01 : Simuler des situations difficiles](#ef-qa-01--simuler-des-situations-difficiles)
+    - [EF-QA-02 : Suivre des exercices QA](#ef-qa-02--suivre-des-exercices-qa)
   - [4.15 À propos](#415-à-propos)
     - [EF-APROP-01 : Connaître la version et l'état des API](#ef-aprop-01--connaître-la-version-et-létat-des-api)
+    - [EF-APROP-02 : Signaler une anomalie](#ef-aprop-02--signaler-une-anomalie)
 - [5. Règles transverses](#5-règles-transverses)
 - [6. Catalogue des messages](#6-catalogue-des-messages)
 - [7. Confidentialité](#7-confidentialité)
@@ -134,10 +140,11 @@ flowchart LR
   detail --> search
   search --> compare
   detail --> compare
+  exercises["Exercices"] --> search
   about["À propos"] --> privacy["Confidentialité"]
 ```
 
-La barre de navigation donne accès à Recherche, À proximité, Favoris, Comparer, Historique et À propos depuis tous les écrans.
+La barre de navigation donne accès à Recherche, À proximité, Favoris, Comparer, Historique, Exercices et À propos depuis tous les écrans.
 
 | Vue | Rôle | URL | Accès |
 |---|---|---|---|
@@ -148,6 +155,7 @@ La barre de navigation donne accès à Recherche, À proximité, Favoris, Compar
 | Comparaison | Comparer des entreprises | `?view=compare&sirens=…` | Menu, `g` puis `c` |
 | Historique | Relancer une recherche passée ou sauvegardée | `?view=history` | Menu, `g` puis `h` |
 | À proximité | Chercher autour d'un point | `?view=nearby&lat=…&lon=…` | Menu, `g` puis `n` |
+| Exercices | S'entraîner avec le Labo QA | `?view=exercises` | Menu |
 | À propos | Version, état des API, nouveautés | `?view=about` | Menu, pied de page, `g` puis `a` |
 | Confidentialité | Gérer ses données locales | `?view=privacy` | Pied de page, À propos, `g` puis `p` |
 
@@ -588,6 +596,35 @@ Alors le message « Copie impossible : copie l’adresse depuis la barre du navi
 
 **Sélecteurs de test** : identifiant `shareSearchBtn`
 
+#### EF-RES-05 : Ajouter plusieurs résultats aux favoris
+
+**Besoin.** En tant qu'utilisateur, je veux sélectionner plusieurs résultats afin de les ajouter aux favoris en une fois.
+**Accès.** Vue Recherche, après une recherche réussie. Cartes et tableau.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-RES-28 | « Tout sélectionner » porte sur les entreprises visibles après le filtre local. Une entreprise cochée puis masquée par ce filtre reste sélectionnée, et le compteur le précise | `src/ui/views/search.js`, `renderSelection` | [Vérifié] |
+| RG-RES-29 | L'ajout respecte la limite de 100 favoris. Un toast compte les entreprises ajoutées, déjà présentes et refusées | `src/app.js`, `addFavorites` | [Vérifié] |
+| RG-RES-30 | La sélection est vidée après l'ajout, à chaque nouvelle recherche et au changement de page | `src/ui/views/search.js`, `render` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-RES-11 (RG-RES-29)
+Étant donné la boulangerie 900000001 déjà en favori
+Quand je sélectionne 900000001 et 900000019, puis "Ajouter aux favoris"
+Alors le message « 1 ajoutée aux favoris. 1 déjà présente. » s'affiche
+
+# CA-RES-12 (RG-RES-29)
+Étant donné 99 favoris et 3 autres entreprises sélectionnées
+Quand je clique sur "Ajouter aux favoris"
+Alors le message « 1 ajoutée aux favoris. 2 refusées : limite de 100 favoris. » s'affiche
+```
+
+**Sélecteurs de test** : `selection-bar`, `select-all`, `select-<siren>`, `selection-count`, `selection-add`, `selection-clear`
+
 ### 4.4 Analyse graphique
 
 #### EF-ANA-01 : Analyser la répartition des résultats
@@ -738,6 +775,36 @@ Alors le message « Aucun établissement pour ce filtre. » s'affiche
 ```
 
 **Sélecteurs de test** : `establishments-summary`, `establishments-unavailable`, `establishments-pagination`, attribut `data-est-filter`, identifiant `establishmentList`
+
+#### EF-FICHE-03 : Consulter la réponse de l'API
+
+**Besoin.** En tant que testeur d'API, je veux voir le JSON reçu afin de le comparer à la fiche affichée.
+**Accès.** Fiche entreprise, « Afficher la réponse ».
+
+**Parcours alternatifs et erreurs**
+
+| Cas | Déclencheur | Comportement attendu | Message exact |
+|---|---|---|---|
+| Erreur d'API | Appel en échec | Message et bouton « Réessayer » | Selon l'erreur |
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-FICHE-14 | Le clic lance un nouvel appel. L'adresse appelée et le JSON complet s'affichent sans transformation | `src/ui/raw-panel.js`, `createRawPanel` | [Vérifié] |
+| RG-FICHE-15 | La vue n'enregistre pas la réponse. Hors ligne, la réponse vient du cache minimisé (RG-RGPD-08) | `src/ui/raw-panel.js`, `sw.js` | [Lu dans le code] |
+| RG-FICHE-16 | Le JSON peut être copié ou masqué. Il est masqué quand on ouvre une autre fiche, et absent de l'impression | `src/ui/raw-panel.js`, `styles.css` | [Lu dans le code] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-FICHE-08 (RG-FICHE-14)
+Étant donné la fiche 900000001 en données fictives
+Quand je clique sur "Afficher la réponse"
+Alors le JSON contient "nom_complet": "BOULANGERIE DES TESTS"
+```
+
+**Sélecteurs de test** : `raw-response`, `raw-load`, `raw-url`, `raw-json`, `raw-copy`, `raw-hide`, `raw-error`
 
 ### 4.6 Favoris
 
@@ -913,6 +980,36 @@ Alors un message commençant par "Actualisation annulée après" s'affiche
 
 **Sélecteurs de test** : `favorite-refresh`, `favorites-refresh`, `favorites-refresh-cancel`, `favorites-progress`, `favorite-changed-badge`, `favorite-changes`, `favorite-ack`
 
+#### EF-FAV-05 : Annuler une suppression
+
+**Besoin.** En tant qu'utilisateur, je veux annuler une suppression afin de ne pas perdre mes notes et mes tags.
+**Accès.** Barre « Annuler », après le retrait d'un favori ou « Tout supprimer ».
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-FAV-18 | La barre reste affichée 10 secondes (`undoDurationMs`). Le délai s'arrête au survol et tant que le bouton a le focus | `src/ui/undo-bar.js`, `createUndoBar` | [Vérifié] |
+| RG-FAV-19 | L'annulation remet chaque favori à sa place, avec sa note, ses tags, sa date d'ajout et ses changements. Les favoris ajoutés entre-temps sont conservés, dans la limite de 100 | `src/core/favorites-undo.js`, `restoreFavorites` | [Vérifié] |
+| RG-FAV-20 | Seule la dernière suppression peut être annulée. La copie reste en mémoire et n'est jamais enregistrée | `src/app.js`, `offerUndo` | [Vérifié] |
+| RG-FAV-21 | Un effacement depuis la page Confidentialité est définitif : il fait aussi disparaître la barre | `src/ui/views/privacy.js`, `eraseCategory` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-FAV-13 (RG-FAV-19)
+Étant donné un favori avec la note "à relancer"
+Quand je le retire, puis clique sur "Annuler"
+Alors il retrouve sa place et sa note
+
+# CA-FAV-14 (RG-FAV-21)
+Étant donné la barre « Annuler » affichée
+Quand j'efface la catégorie Favoris dans Confidentialité
+Alors la barre disparaît et le favori n'est pas restauré
+```
+
+**Sélecteurs de test** : `undo-bar`, `undo-message`, `undo-button`
+
 ### 4.7 Comparaison
 
 #### EF-COMP-01 : Comparer des entreprises
@@ -965,6 +1062,44 @@ Alors le message d'erreur s'affiche et la comparaison enregistrée n'est pas mod
 ```
 
 **Sélecteurs de test** : `compare-table`, `compare-panel-<siren>`, `compare-diff-only`, `compare-share`, `compare-move-left`, `compare-move-right`
+
+#### EF-COMP-02 : Comparer l'évolution financière
+
+**Besoin.** En tant qu'utilisateur, je veux voir les finances de plusieurs entreprises par exercice afin de comparer leur tendance.
+**Accès.** Vue Comparaison, à partir de 2 entreprises, « Afficher l'évolution financière ».
+
+**Parcours alternatifs et erreurs**
+
+| Cas | Déclencheur | Comportement attendu | Message exact |
+|---|---|---|---|
+| Aucune donnée | Aucune entreprise ne publie ses finances | Pas de graphique | « Aucune donnée financière publiée pour ces entreprises. » |
+| Un seul exercice | Une année au plus par entreprise | Valeurs affichées avec un avertissement | « Un seul exercice est publié par entreprise : les valeurs s’affichent, mais il n’y a pas d’évolution à tracer. » |
+| Erreur d'API | Appel en échec | Message et bouton « Réessayer » | Selon l'erreur |
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-COMP-05 | Chiffre d'affaires et résultat net ont chacun leur graphique et leur tableau. Une année non publiée laisse un trou dans la courbe et « Non publié » dans le tableau | `src/core/finance-series.js`, `buildSeries` | [Vérifié] |
+| RG-COMP-06 | L'indice 100 est proposé pour le chiffre d'affaires si toutes les entreprises qui publient leurs finances ont une année commune positive. Le tableau garde les montants | `src/core/finance-series.js`, `toIndex` | [Vérifié] |
+| RG-COMP-07 | Chaque entreprise garde sa couleur et sa forme de point quand l'ordre change | `src/ui/finance-evolution.js`, `assignSlots` | [Vérifié] |
+| RG-COMP-08 | L'API réelle publie en général un seul exercice par entreprise : la courbe apparaît surtout avec les données fictives. Constaté sur une réponse réelle (SIREN 356000000) | Réponse de l'API | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-COMP-04 (RG-COMP-05)
+Étant donné la comparaison de 900000001 et 900000019 en données fictives
+Quand je clique sur "Afficher l'évolution financière"
+Alors deux graphiques couvrent 2021 à 2023
+
+# CA-COMP-05 (EF-COMP-02)
+Étant donné la comparaison de 900000050 et 900000035
+Quand j'affiche l'évolution financière
+Alors l'avertissement sur l'exercice unique s'affiche
+```
+
+**Sélecteurs de test** : `finance-evolution`, `evolution-show`, `evolution-index`, `evolution-empty`, `evolution-single-year`, `evolution-error`, `evolution-retry`, `finance-chart-<grandeur>`, `finance-table-<grandeur>`, `finance-readout-<grandeur>`
 
 ### 4.8 Historique
 
@@ -1202,7 +1337,7 @@ Alors le message « Aucune donnée à exporter pour ce périmètre. » s'affiche
 
 **Parcours nominal**
 
-1. Le système affiche un inventaire : 7 catégories, nombre d'éléments et taille.
+1. Le système affiche un inventaire : 8 catégories, nombre d'éléments et taille.
 2. L'utilisateur exporte ses données, efface une catégorie, ou efface tout.
 3. Pour tout effacer, il coche « Je comprends que cette action est définitive. » puis confirme.
 
@@ -1453,6 +1588,30 @@ Alors la valeur devient 10 000
 
 **Sélecteurs de test** : `qa-lab-banner`, `qa-lab-panel`, `qa-lab-scenario`, `qa-lab-latency`, `qa-lab-storage`
 
+#### EF-QA-02 : Suivre des exercices QA
+
+**Besoin.** En tant que testeur en formation, je veux des exercices guidés afin de progresser sans quitter l'application.
+**Accès.** Menu « Exercices », `?view=exercises`.
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-QA-05 | 8 exercices sur 3 niveaux. Chacun donne un objectif, 3 étapes, une question et un indice à dévoiler, jamais la réponse | `src/core/exercises.js`, `EXERCISES` | [Vérifié] |
+| RG-QA-06 | « Commencer » ouvre l'application en Labo QA. Le lien fixe le scénario, la latence et le stockage, quel que soit l'exercice précédent | `src/core/exercises.js`, `EXERCISES` | [Vérifié] |
+| RG-QA-07 | Les exercices marqués « Terminé » sont enregistrés dans le navigateur. Ils figurent dans l'inventaire, l'export et l'effacement de la page Confidentialité | `src/ui/views/exercises.js`, `setDone` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-QA-04 (RG-QA-07)
+Étant donné la vue Exercices
+Quand je coche "Terminé" sur un exercice
+Alors le compteur affiche « 1 sur 8 terminés », y compris après un rechargement
+```
+
+**Sélecteurs de test** : `nav-exercises`, `exercises-status`, `exercises-list`, `exercise-<id>`, `exercise-start`, `exercise-hint`, `exercise-done`
+
 ### 4.15 À propos
 
 #### EF-APROP-01 : Connaître la version et l'état des API
@@ -1473,7 +1632,7 @@ Alors la valeur devient 10 000
 # CA-APROP-01 (RG-APROP-01)
 Étant donné la vue À propos
 Quand elle s'affiche
-Alors la version 2.1.2 est visible
+Alors la version 2.2.0 est visible
 
 # CA-APROP-02 (RG-APROP-02)
 Étant donné que l'API de recherche est en erreur
@@ -1482,6 +1641,36 @@ Alors sa ligne indique "Erreur" et la raison
 ```
 
 **Sélecteurs de test** : `nav-about`, `about-version`, `about-api-status`
+
+#### EF-APROP-02 : Signaler une anomalie
+
+**Besoin.** En tant que testeur, je veux un ticket prérempli afin de signaler une anomalie sans oublier le contexte.
+**Accès.** Pied de page, « Signaler une anomalie ».
+
+**Parcours alternatifs et erreurs**
+
+| Cas | Déclencheur | Comportement attendu | Message exact |
+|---|---|---|---|
+| Titre absent | Copie ou ouverture sans titre | Action bloquée, focus sur le titre | « Donne un titre au ticket. » |
+
+**Règles de gestion**
+
+| ID | Règle | Source | Preuve |
+|---|---|---|---|
+| RG-APROP-03 | Le ticket contient la gravité, les étapes, les résultats attendu et obtenu, la version, l'URL, la date, le navigateur, la fenêtre, la langue, le scénario du Labo QA et le dernier message d'erreur | `src/core/bug-report.js`, `buildReport` | [Vérifié] |
+| RG-APROP-04 | Le nom et les prénoms de dirigeant, la commune et la position sont retirés de l'URL. Le ticket signale les paramètres retirés. Les autres critères y restent, dont le texte recherché : un avertissement demande de relire le ticket | `src/core/bug-report.js`, `publicUrl` | [Vérifié] |
+| RG-APROP-05 | L'application n'envoie rien : le ticket est copié en Markdown ou ouvert dans GitHub, où l'utilisateur le publie lui-même | `src/ui/report-dialog.js`, `createReportDialog` | [Vérifié] |
+
+**Critères d'acceptation**
+
+```gherkin
+# CA-APROP-03 (RG-APROP-04)
+Étant donné l'URL "?q=paris&person=DUPONT"
+Quand je prépare un ticket
+Alors son texte ne contient pas "DUPONT"
+```
+
+**Sélecteurs de test** : `report-open`, `report-dialog`, `report-title`, `report-severity`, `report-steps`, `report-expected`, `report-actual`, `report-preview`, `report-copy`, `report-github`, `report-close`
 
 ## 5. Règles transverses
 
@@ -1509,7 +1698,7 @@ Alors sa ligne indique "Erreur" et la raison
 | ID | Règle | Source | Preuve |
 |---|---|---|---|
 | RG-RES-19 | Un toast reste affiché 2,6 secondes (`toastDurationMs`). Un nouveau toast remplace le précédent | `src/ui/toast.js`, `createToaster` | [Vérifié] |
-| RG-RES-20 | Seul l'effacement total demande une confirmation. « Tout supprimer » (favoris), « Effacer » (historique ou catégorie) et l'import en mode « Remplacer » agissent immédiatement | `src/ui/views/privacy.js`, `createPrivacyView` | [Vérifié] |
+| RG-RES-20 | Seul l'effacement total demande une confirmation. « Tout supprimer » (favoris), « Effacer » (historique ou catégorie) et l'import en mode « Remplacer » agissent immédiatement. Une suppression de favoris peut être annulée (EF-FAV-05) | `src/ui/views/privacy.js`, `createPrivacyView` | [Vérifié] |
 
 ### 5.3 Navigation
 

@@ -3,6 +3,8 @@ import { API, DEMO_QUERIES, LANGS, LIMITS, STORAGE_KEYS } from "./config.js";
 import { toSnapshot } from "./core/company.js";
 import { addToCompare } from "./core/compare.js";
 import { criteriaDefaults, hasPerson } from "./core/criteria.js";
+import { sanitizeExercises } from "./core/exercises.js";
+import { restoreFavorites } from "./core/favorites-undo.js";
 import { createTranslator } from "./core/i18n.js";
 import { createRateLimiter, createSleep } from "./core/rate-limiter.js";
 import {
@@ -30,11 +32,14 @@ import { createDom, isEditable, setHidden } from "./ui/dom.js";
 import { createExportDialog } from "./ui/export-dialog.js";
 import { translateStatic } from "./ui/i18n-dom.js";
 import { createPreferences } from "./ui/preferences.js";
+import { createReportDialog } from "./ui/report-dialog.js";
 import { createRouter } from "./ui/router.js";
 import { createToaster } from "./ui/toast.js";
+import { createUndoBar } from "./ui/undo-bar.js";
 import { createAboutView } from "./ui/views/about.js";
 import { createCompareView } from "./ui/views/compare.js";
 import { createDetailView } from "./ui/views/detail.js";
+import { createExercisesView } from "./ui/views/exercises.js";
 import { createFavoritesView } from "./ui/views/favorites.js";
 import { createHistoryView } from "./ui/views/history.js";
 import { createNearbyView } from "./ui/views/nearby.js";
@@ -51,7 +56,8 @@ const VIEW_TITLES = /** @type {Record<string, string>} */ ({
     history: "nav.history",
     nearby: "nav.nearby",
     about: "nav.about",
-    privacy: "nav.privacy"
+    privacy: "nav.privacy",
+    exercises: "nav.exercises"
 });
 
 /**
@@ -115,6 +121,7 @@ export function init(options) {
         compare: storage.read(STORAGE_KEYS.compare, v => sanitizeList(v, sanitizeSnapshot, LIMITS.compareMax, s => s.siren)),
         history: storage.read(STORAGE_KEYS.history, v => sanitizeList(v, sanitizeHistoryEntry, LIMITS.historyMax)),
         saved: storage.read(STORAGE_KEYS.saved, v => sanitizeList(v, sanitizeSavedSearch, LIMITS.savedMax, s => s.id)),
+        exercises: storage.read(STORAGE_KEYS.exercises, sanitizeExercises),
         search: { status: "idle", errorKind: "", criteria: criteriaDefaults(), page: 1, companies: [], total: 0, totalPages: 0 }
     };
     // Durée de conservation : l'historique expiré est purgé dès le chargement.
@@ -167,10 +174,11 @@ export function init(options) {
 
     /** @type {Map<string, import("./core/company.js").Company>} */
     const companyCache = new Map();
+    let lastError = "";
     /** @param {unknown} error */
     function errorMessage(error) {
-        if (error instanceof HttpError) return translate(`error.${error.kind}`);
-        return translate("error.network");
+        lastError = translate(error instanceof HttpError ? `error.${error.kind}` : "error.network");
+        return lastError;
     }
 
     /** @type {AppContext} */
@@ -197,6 +205,7 @@ export function init(options) {
         download: (/** @type {string} */ name, /** @type {string} */ mime, /** @type {string} */ content) =>
             downloadFile({ document: doc, URL: win.URL, Blob: win.Blob }, name, mime, content),
         errorMessage,
+        lastError: () => lastError,
         cacheCompanies: (/** @type {import("./core/company.js").Company[]} */ list) => list.forEach(c => companyCache.set(c.siren, c)),
         companyFromCache: (/** @type {string} */ siren) => companyCache.get(siren) || null,
         actions: {}
@@ -219,6 +228,29 @@ export function init(options) {
         const s = store.get();
         return s.favorites.find(f => f.siren === siren) || s.compare.find(f => f.siren === siren) || null;
     }
+    ctx.undo = createUndoBar({
+        bar: $("#undoBar"),
+        message: $("#undoMessage"),
+        button: $("#undoBtn"),
+        timers,
+        duration: LIMITS.undoDurationMs,
+        focusAfter: () => $("#main").focus({ preventScroll: true })
+    });
+    /**
+     * Propose d'annuler une suppression de favoris (US-65). Rien n'est enregistré : la copie reste en mémoire le temps de la barre.
+     * @param {import("./core/favorites-undo.js").RemovedFavorite[]} removed
+     * @param {Record<string, { note: string, tags: string[] }>} meta
+     */
+    function offerUndo(removed, meta) {
+        ctx.undo.show(translate("undo.removed", { count: removed.length }), () => {
+            const { favorites, favoriteMeta, restored } = restoreFavorites(store.get(), removed, meta, LIMITS.favoritesMax);
+            store.set({ favorites, favoriteMeta });
+            ctx.persist("favorites");
+            ctx.persist("favoriteMeta");
+            ctx.toast(restored ? translate("undo.restored", { count: restored }) : translate("favorite.full", { max: LIMITS.favoritesMax }));
+            rerenderCurrent();
+        });
+    }
     ctx.actions.isFavorite = siren => store.get().favorites.some(f => f.siren === siren);
     ctx.actions.toggleFavorite = siren => {
         const s = store.get();
@@ -228,6 +260,8 @@ export function init(options) {
             store.set({ favorites: s.favorites.filter(f => f.siren !== siren), favoriteMeta: meta });
             ctx.persist("favoriteMeta");
             ctx.toast(translate("favorite.removed"));
+            const index = s.favorites.findIndex(f => f.siren === siren);
+            offerUndo([{ favorite: s.favorites[index], index }], s.favoriteMeta);
         } else {
             const snap = knownSnapshot(siren);
             if (!snap) return ctx.toast(translate("favorite.unknown"));
@@ -239,6 +273,40 @@ export function init(options) {
         }
         ctx.persist("favorites");
         rerenderCurrent();
+    };
+    ctx.actions.clearFavorites = () => {
+        const { favorites, favoriteMeta } = store.get();
+        store.set({ favorites: [], favoriteMeta: {} });
+        ctx.persist("favorites");
+        ctx.persist("favoriteMeta");
+        ctx.toast(translate("favorites.cleared"));
+        if (favorites.length)
+            offerUndo(
+                favorites.map((favorite, index) => ({ favorite, index })),
+                favoriteMeta
+            );
+        rerenderCurrent();
+    };
+    ctx.actions.addFavorites = sirens => {
+        const list = [...store.get().favorites];
+        const known = new Set(list.map(f => f.siren));
+        const result = { added: 0, already: 0, refused: 0 };
+        for (const siren of sirens) {
+            const snap = known.has(siren) ? null : knownSnapshot(siren);
+            const fav = snap && list.length < LIMITS.favoritesMax ? sanitizeFavorite({ ...snap, addedAt: clock.iso(), changes: [] }) : null;
+            if (known.has(siren)) result.already += 1;
+            else if (!fav) result.refused += 1;
+            else {
+                list.push(fav);
+                result.added += 1;
+            }
+        }
+        if (result.added) {
+            store.set({ favorites: list });
+            ctx.persist("favorites");
+        }
+        rerenderCurrent();
+        return result;
     };
     ctx.actions.addCompare = siren => {
         const snap = knownSnapshot(siren);
@@ -275,13 +343,16 @@ export function init(options) {
         local: backend,
         session: sessionBackend,
         resetState() {
+            ctx.undo.clear();
             companyCache.clear();
-            store.set({ favorites: [], favoriteMeta: {}, compare: [], history: [], saved: [], prefs: prefsDefaults() });
+            store.set({ favorites: [], favoriteMeta: {}, compare: [], history: [], saved: [], exercises: [], prefs: prefsDefaults() });
             prefsUi.apply();
             if (lang !== "fr") setLang("fr");
         }
     });
+    const exercises = createExercisesView(ctx);
     createExportDialog(ctx, search);
+    createReportDialog(ctx);
 
     /** @param {Partial<import("./core/schema.js").Prefs>} patch */
     function updatePrefs(patch) {
@@ -324,6 +395,7 @@ export function init(options) {
         if (currentView === "compare") compare.render();
         if (currentView === "history") history.render();
         if (currentView === "privacy") privacy.render();
+        if (currentView === "exercises") exercises.render();
     }
 
     /**
@@ -347,6 +419,7 @@ export function init(options) {
         if (view === "nearby") nearby.show(state.nearby);
         if (view === "about") about.show();
         if (view === "privacy") privacy.render();
+        if (view === "exercises") exercises.render();
         updateTitle();
         if (!navOptions.initial) {
             win.scrollTo?.({ top: 0, behavior: store.get().prefs.motion === "reduced" ? "auto" : "smooth" });
@@ -426,7 +499,7 @@ export function init(options) {
         ctx,
         store,
         router,
-        views: { search, detail, favorites, compare, history, nearby, about, privacy },
+        views: { search, detail, favorites, compare, history, nearby, about, privacy, exercises },
         setLang,
         get initialRoute() {
             return initialRoute;

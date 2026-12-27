@@ -2,6 +2,20 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.2.0] — 2026-12-27
+
+### Ajouté
+- **Réponse de l'API** (US-62) : la fiche affiche au clic l'adresse appelée et le JSON reçu, avec copie.
+- **Exercices QA** (US-63) : page `?view=exercises`, 8 exercices sur 3 niveaux avec indice, lien vers le Labo QA et suivi local.
+- **Signaler une anomalie** (US-64) : ticket prérempli, à copier en Markdown ou à ouvrir dans GitHub. Le nom de dirigeant et la position sont retirés de l'URL.
+- **Annuler** (US-65) : un favori retiré, ou toute la liste, peut être restauré pendant 10 secondes, avec notes et tags.
+- **Évolution financière** (US-67) : chiffre d'affaires et résultat net par exercice pour les entreprises comparées, avec tableaux et indice 100.
+- **Sélection multiple** (US-68) : ajout de plusieurs résultats aux favoris en une fois.
+- Nouvelle clé `fce:v2:exercises`, présente dans l'inventaire, l'export et l'effacement de la page Confidentialité.
+
+### Limite connue
+- L'API publie en général un seul exercice par entreprise. Avec des données réelles, l'évolution financière affiche alors les valeurs et le signale.
+
 ## [2.1.2] — 2026-12-26
 
 ### Corrigé

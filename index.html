@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>French Companies Explorer</title>
   <meta name="description" content="Application d'entraînement QA utilisant l'API Recherche d'Entreprises (data.gouv.fr).">
-  <meta name="application-name" content="French Companies Explorer 2.1.2">
+  <meta name="application-name" content="French Companies Explorer 2.2.0">
   <meta name="theme-color" content="#2563eb">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icons/icon.svg" type="image/svg+xml">
@@ -33,6 +33,7 @@
     <button class="nav-link" type="button" data-route="favorites" data-i18n="nav.favorites">Favoris</button>
     <button class="nav-link" type="button" data-route="compare" data-i18n="nav.compare">Comparer</button>
     <button class="nav-link" type="button" data-route="history" data-i18n="nav.history">Historique</button>
+    <button class="nav-link" type="button" data-route="exercises" data-testid="nav-exercises" data-i18n="nav.exercises">Exercices</button>
     <button class="nav-link" type="button" data-route="about" data-testid="nav-about" data-i18n="nav.about">À propos</button>
     <button id="langSwitch" class="nav-link" type="button" data-testid="lang-switch">EN</button>
     <button id="preferencesBtn" class="nav-link" type="button" data-testid="preferences-open" data-i18n-attr="aria-label:prefs.open" aria-label="Préférences d'affichage">⚙</button>
@@ -177,6 +178,12 @@
     <div id="searchState" class="state" data-testid="search-state"></div>
     <button id="retryBtn" type="button" class="button hidden" data-testid="error-retry" data-i18n="common.retry">Réessayer</button>
   </div>
+  <div id="selectionBar" class="selection-bar hidden" role="group" data-i18n-attr="aria-label:selection.label" aria-label="Sélection de résultats" data-testid="selection-bar">
+    <label class="inline-check"><input id="selectAll" type="checkbox" data-testid="select-all"><span data-i18n="selection.all">Tout sélectionner</span></label>
+    <span id="selectionCount" role="status" data-testid="selection-count"></span>
+    <button id="selectionAdd" type="button" class="button secondary" data-testid="selection-add" data-i18n="selection.add" disabled>Ajouter aux favoris</button>
+    <button id="selectionClear" type="button" class="link-button" data-testid="selection-clear" data-i18n="selection.clear" disabled>Effacer la sélection</button>
+  </div>
   <div id="resultsGrid" class="company-grid" data-testid="results-grid"></div>
   <div id="resultsTable" class="table-scroll hidden" tabindex="0" data-testid="results-table" data-i18n-attr="aria-label:results.tableLabel" aria-label="Résultats en tableau"></div>
   <div id="pagination" class="pagination hidden"><button id="prevPage" type="button" class="button secondary" data-i18n="pagination.prev">← Précédent</button><span id="pageLabel" class="pill">Page 1</span><button id="nextPage" type="button" class="button secondary" data-i18n="pagination.next">Suivant →</button></div>
@@ -317,19 +324,27 @@
     </article>
   </div>
 </section>
+
+<section id="exercisesView" class="view hidden">
+  <div class="heading"><div><p class="eyebrow" data-i18n="exercises.eyebrow">ENTRAÎNEMENT</p><h2 data-i18n="exercises.title">Exercices QA</h2></div><span id="exercisesStatus" class="pill" role="status" data-testid="exercises-status"></span></div>
+  <p data-i18n="exercises.intro">Chaque exercice ouvre l’application en Labo QA, avec des données fictives. À toi d’observer et de conclure : aucune réponse n’est donnée.</p>
+  <progress id="exercisesProgress" max="1" value="0" data-i18n-attr="aria-label:exercises.title" aria-label="Exercices QA"></progress>
+  <div id="exercisesList" class="exercise-list" data-testid="exercises-list"></div>
+</section>
 </main>
 
 <footer class="site-footer">
   <button type="button" class="link-button" data-route="privacy" data-testid="footer-privacy" data-i18n="footer.privacy">Confidentialité</button>
   <a class="link-button" href="./LICENSE" target="_blank" rel="noopener" data-testid="footer-license" data-i18n="footer.license">Licence</a>
   <button type="button" class="link-button" data-route="about" data-i18n="footer.about">À propos</button>
+  <button id="reportOpenBtn" type="button" class="link-button" data-testid="report-open" data-i18n="report.open">Signaler une anomalie</button>
   <span class="muted" data-i18n="footer.noTracking">Aucun cookie · aucun traceur</span>
 </footer>
 
 <dialog id="eraseDialog" aria-labelledby="eraseDialogTitle" data-testid="erase-dialog">
   <form method="dialog" class="export-form">
     <h2 id="eraseDialogTitle" data-i18n="privacy.eraseTitle">Effacer toutes mes données ?</h2>
-    <p data-i18n="privacy.eraseText">Favoris, notes, tags, comparaison, historique, recherches sauvegardées, préférences, données de la version 1 et cache hors ligne seront supprimés de ce navigateur. Cette action est irréversible.</p>
+    <p data-i18n="privacy.eraseText">Favoris, notes, tags, comparaison, historique, recherches sauvegardées, préférences, suivi des exercices, données de la version 1 et cache hors ligne seront supprimés de ce navigateur. Cette action est irréversible.</p>
     <label class="inline-check"><input id="eraseAck" type="checkbox" data-testid="erase-ack"><span data-i18n="privacy.eraseAck">Je comprends que cette action est définitive.</span></label>
     <div class="actions"><button value="cancel" class="button secondary" data-testid="erase-cancel" data-i18n="common.cancel">Annuler</button><button id="eraseConfirmBtn" value="erase" class="button danger" disabled data-testid="erase-confirm" data-i18n="privacy.eraseConfirm">Tout effacer</button></div>
   </form>
@@ -390,6 +405,23 @@
   </form>
 </dialog>
 
+<dialog id="reportDialog" aria-labelledby="reportDialogTitle" data-testid="report-dialog">
+  <form method="dialog" class="export-form" id="reportForm" novalidate>
+    <h2 id="reportDialogTitle" data-i18n="report.open">Signaler une anomalie</h2>
+    <p class="warning" data-i18n="report.warning">Un ticket GitHub est public. Relis-le et retire toute donnée personnelle avant de le publier.</p>
+    <label><span data-i18n="report.title">Titre</span><input id="reportTitle" maxlength="120" required aria-describedby="reportError" data-testid="report-title"></label>
+    <p id="reportError" class="input-hint invalid hidden" role="alert" data-i18n="report.titleMissing">Donne un titre au ticket.</p>
+    <label><span data-i18n="report.severity">Gravité</span><select id="reportSeverity" data-testid="report-severity"><option value="blocking" data-i18n="report.severity.blocking">Bloquante</option><option value="major" data-i18n="report.severity.major">Majeure</option><option value="minor" data-i18n="report.severity.minor" selected>Mineure</option><option value="cosmetic" data-i18n="report.severity.cosmetic">Cosmétique</option></select></label>
+    <label><span data-i18n="report.steps">Étapes pour reproduire</span><textarea id="reportSteps" maxlength="1000" data-testid="report-steps"></textarea></label>
+    <label><span data-i18n="report.expected">Résultat attendu</span><textarea id="reportExpected" maxlength="600" data-testid="report-expected"></textarea></label>
+    <label><span data-i18n="report.actual">Résultat obtenu</span><textarea id="reportActual" maxlength="600" data-testid="report-actual"></textarea></label>
+    <details><summary data-i18n="report.preview">Aperçu du ticket</summary><pre id="reportPreview" class="raw-json" tabindex="0" data-testid="report-preview"></pre></details>
+    <p id="reportStatus" class="muted" role="status"></p>
+    <div class="actions"><button value="close" class="button secondary" data-testid="report-close" data-i18n="common.close">Fermer</button><button id="reportCopy" type="button" class="button secondary" data-testid="report-copy" data-i18n="report.copy">Copier en Markdown</button><a id="reportGithub" class="button" href="https://github.com/maximejoannis/french-companies-explorer-qa/issues" target="_blank" rel="noopener noreferrer" data-testid="report-github" data-i18n="report.github">Ouvrir un ticket GitHub ↗</a></div>
+  </form>
+</dialog>
+
+<div id="undoBar" class="undo-bar hidden" data-testid="undo-bar"><span id="undoMessage" role="status" data-testid="undo-message"></span><button id="undoBtn" type="button" class="button secondary" data-testid="undo-button" data-i18n="undo.action">Annuler</button></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 <noscript><p class="state">Cette application nécessite JavaScript.</p></noscript>
 </body>

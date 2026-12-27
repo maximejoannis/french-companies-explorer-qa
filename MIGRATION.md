@@ -1,5 +1,18 @@
 # Migration
 
+## 2.1.2 → 2.2.0
+
+| Changement | Impact pour les tests | Action recommandée |
+|---|---|---|
+| Une case à cocher précède le statut sur les cartes de résultats et le nom dans le tableau | `getByRole("checkbox")` peut trouver plus d'éléments | Cibler `select-<siren>` ou `select-all`. Le tableau garde 6 colonnes |
+| Un second bouton nommé « Annuler » peut s'afficher après une suppression de favoris | Une recherche par nom peut être ambiguë | Cibler `undo-button` |
+| Toasts `Retiré des favoris.` et `Favoris supprimés.` inchangés, barre d'annulation séparée | Aucun | — |
+| Nouvelle vue `exercises` et bouton « Exercices » dans le menu | Tests qui comptent les entrées du menu | Mettre à jour |
+| Nouvelle clé `fce:v2:exercises`, nouvelle ligne d'inventaire et nouveau champ `exercises` dans l'export RGPD | Tests sur 7 catégories ou sur l'export exact | Passer à 8 catégories |
+| Page À propos : 10 nouveautés au lieu de 9 | Tests qui les comptent | Mettre à jour |
+
+Aucun sélecteur n'est supprimé ni renommé.
+
 ## 2.1.1 → 2.1.2
 
 | Changement | Impact pour les tests | Action recommandée |
