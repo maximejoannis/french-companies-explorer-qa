@@ -190,6 +190,20 @@ await step("ticket d'anomalie prérempli", async () => {
     if (!href?.includes("title=Essai")) throw new Error("lien GitHub");
     await page.click("[data-testid=report-close]");
 });
+await step("clavier : focus conservé et déclaration d'accessibilité", async () => {
+    await page.goto(`${BASE}?qa=1&qaScenario=fixtures&q=paris`);
+    await ready();
+    const fav = page.locator("[data-testid=company-card-900000001] [data-fav]");
+    await fav.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("z");
+    if (!(await fav.evaluate(el => el === document.activeElement))) throw new Error("focus perdu");
+    if ((await fav.getAttribute("aria-pressed")) !== "true") throw new Error("annulation au clavier");
+    await page.keyboard.press("Enter");
+    await page.click("[data-testid=footer-accessibility]");
+    await expectVisible("[data-testid=accessibility-status]");
+});
 await step("confidentialité : inventaire, export et effacement total", async () => {
     await page.goto(`${BASE}?qa=1&qaScenario=fixtures&q=paris`);
     await ready();

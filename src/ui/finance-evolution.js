@@ -12,7 +12,7 @@ import { displayName } from "./render.js";
 export function createFinanceEvolution(ctx) {
     const { dom } = ctx;
     const { h, replace } = dom;
-    const root = h("section", { class: "finance-evolution", "data-testid": "finance-evolution" });
+    const root = h("section", { class: "finance-evolution", "data-testid": "finance-evolution", tabindex: "-1" });
     /** @type {AbortController|null} */
     let controller = null;
     /** @type {any[]} */
@@ -40,6 +40,7 @@ export function createFinanceEvolution(ctx) {
         open = true;
         loading = true;
         error = "";
+        ctx.announce(ctx.t("evolution.loading"));
         draw();
         try {
             for (const c of items) {
@@ -54,6 +55,7 @@ export function createFinanceEvolution(ctx) {
         }
         loading = false;
         draw();
+        if (!error) ctx.announce(ctx.t("evolution.loaded"));
     }
 
     /** @param {"revenue"|"netIncome"} metric @param {any[]} companies */
@@ -128,7 +130,7 @@ export function createFinanceEvolution(ctx) {
         const t = ctx.t;
         replace(
             root,
-            h("h3", {}, t("evolution.title")),
+            h("h3", { "aria-level": "2" }, t("evolution.title")),
             ...(open
                 ? content()
                 : [h("button", { type: "button", class: "button secondary", "data-testid": "evolution-show", onclick: load }, t("evolution.show"))])

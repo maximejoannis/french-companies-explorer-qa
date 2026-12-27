@@ -9,7 +9,7 @@ import { isAbortError } from "../services/http.js";
 export function createRawPanel(ctx) {
     const { dom } = ctx;
     const { h, replace } = dom;
-    const root = h("div", { "data-testid": "raw-response" });
+    const root = h("div", { "data-testid": "raw-response", role: "group", tabindex: "-1" });
     /** @type {AbortController|null} */
     let controller = null;
     let siren = "";
@@ -21,11 +21,13 @@ export function createRawPanel(ctx) {
         controller = new AbortController();
         const mine = controller;
         state = { status: "loading", url: "", text: "", message: "" };
+        ctx.announce(ctx.t("raw.loading"));
         render();
         try {
             const { url, data } = await ctx.api.getRawBySiren(siren, mine.signal);
             if (mine !== controller) return;
             state = { status: "done", url, text: JSON.stringify(data, null, 2), message: "" };
+            ctx.announce(ctx.t("raw.loaded"));
         } catch (error) {
             if (isAbortError(error) || mine !== controller) return;
             state = { status: "error", url: "", text: "", message: ctx.errorMessage(error) };
@@ -58,7 +60,7 @@ export function createRawPanel(ctx) {
                 h("b", {}, "GET "),
                 h("a", { class: "official-link", href: state.url, target: "_blank", rel: "noopener noreferrer", "data-testid": "raw-url" }, state.url)
             ),
-            h("pre", { class: "raw-json", tabindex: "0", "aria-label": t("raw.title"), "data-testid": "raw-json" }, state.text),
+            h("pre", { class: "raw-json", role: "region", tabindex: "0", "aria-label": t("raw.title"), "data-testid": "raw-json" }, state.text),
             h(
                 "div",
                 { class: "actions" },
@@ -89,11 +91,12 @@ export function createRawPanel(ctx) {
                 siren = nextSiren;
                 state = { status: "idle", url: "", text: "", message: "" };
             }
+            root.setAttribute("aria-label", ctx.t("raw.title"));
             render();
             return h(
                 "article",
                 { class: "panel detail-section span-all raw-panel" },
-                h("p", { class: "eyebrow" }, ctx.t("raw.eyebrow")),
+                h("p", { class: "eyebrow", role: "heading", "aria-level": "2" }, ctx.t("raw.eyebrow")),
                 h("p", { class: "muted" }, ctx.t("raw.help")),
                 root
             );

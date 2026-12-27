@@ -1,4 +1,6 @@
 // @ts-check
+import { keepFocus } from "./focus-keeper.js";
+
 /**
  * Construction du DOM sans innerHTML : tout texte passe par des nœuds texte (échappement natif).
  * Garde-fou XSS : seuls des schémas d'URL sûrs sont acceptés pour href/src.
@@ -109,8 +111,10 @@ export function createDom(doc) {
      * @param {...(Child|Child[])} children
      */
     function replace(el, ...children) {
+        const restoreFocus = keepFocus(el);
         el.replaceChildren();
         append(el, /** @type {Child[]} */ (children));
+        restoreFocus();
         return el;
     }
     return { h, svg, $, $$, replace, doc };

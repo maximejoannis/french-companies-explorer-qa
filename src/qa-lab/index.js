@@ -165,7 +165,7 @@ export function mountQaPanel(doc, config, env) {
     });
     const banner = h(
         "div",
-        { class: "qa-banner", role: "region", "aria-label": "Labo QA", "data-testid": "qa-lab-banner" },
+        { class: "qa-banner", role: "region", "aria-label": "Labo QA", lang: "fr", "data-testid": "qa-lab-banner" },
         h("strong", {}, "🧪 Mode Labo QA actif"),
         h(
             "details",

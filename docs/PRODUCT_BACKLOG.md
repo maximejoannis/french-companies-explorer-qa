@@ -2,7 +2,7 @@
 
 Liste dynamique et priorisée de ce que l'utilisateur peut faire avec le produit, et des évolutions proposées.
 
-- **Version de référence :** 2.2.0
+- **Version de référence :** 2.3.0
 - **Date :** 27/12/2026
 
 ## Légende
@@ -27,9 +27,9 @@ Dans chaque priorité, les fonctionnalités livrées vont de la plus à la moins
 | Priorité | Livrées | À faire | Proposées |
 |---|---|---|---|
 | P1 | 8 | 0 | 0 |
-| P2 | 31 | 0 | 0 |
-| P3 | 28 | 0 | 2 |
-| **Total** | **67** | **0** | **2** |
+| P2 | 34 | 0 | 0 |
+| P3 | 29 | 0 | 2 |
+| **Total** | **71** | **0** | **2** |
 
 ## P1 : indispensable
 
@@ -79,6 +79,9 @@ Dans chaque priorité, les fonctionnalités livrées vont de la plus à la moins
 | US-63 | Suivre des exercices QA guidés dans l'application | Livrée | [EF-QA-02](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-qa-02--suivre-des-exercices-qa) |
 | US-64 | Signaler une anomalie avec un ticket prérempli | Livrée | [EF-APROP-02](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-aprop-02--signaler-une-anomalie) |
 | US-65 | Annuler la suppression d'un favori | Livrée | [EF-FAV-05](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-fav-05--annuler-une-suppression) |
+| US-72 | Utiliser toute l'application au clavier, sans souris | Livrée | [EF-A11Y-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-a11y-01--utiliser-lapplication-au-clavier) |
+| US-73 | Comprendre les pages, résultats et messages avec un lecteur d'écran | Livrée | [EF-A11Y-02](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-a11y-02--comprendre-lapplication-avec-un-lecteur-décran) |
+| US-74 | Lire tous les textes avec un contraste suffisant, en thème clair et sombre | Livrée | [EF-A11Y-03](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-a11y-03--lire-les-textes-avec-un-contraste-suffisant) |
 
 ## P3 : confort
 
@@ -112,6 +115,7 @@ Dans chaque priorité, les fonctionnalités livrées vont de la plus à la moins
 | US-61 | Consulter la version et les nouveautés | Livrée | [EF-APROP-01](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-aprop-01--connaître-la-version-et-létat-des-api) |
 | US-67 | Comparer l'évolution financière de plusieurs entreprises | Livrée | [EF-COMP-02](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-comp-02--comparer-lévolution-financière) |
 | US-68 | Ajouter plusieurs entreprises aux favoris en une fois | Livrée | [EF-RES-05](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-res-05--ajouter-plusieurs-résultats-aux-favoris) |
+| US-76 | Consulter une déclaration d'accessibilité | Livrée | [EF-A11Y-04](specs/SPECIFICATIONS_FONCTIONNELLES.md#ef-a11y-04--consulter-la-déclaration-daccessibilité) |
 
 ## Évolutions proposées, à valider
 

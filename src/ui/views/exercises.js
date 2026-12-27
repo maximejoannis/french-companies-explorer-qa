@@ -36,7 +36,7 @@ export function createExercisesView(ctx) {
                     "article",
                     { class: "panel exercise", "data-testid": `exercise-${e.id}` },
                     h("p", {}, h("span", { class: "pill" }, t(`exercises.level${e.level}`))),
-                    h("h3", {}, `${i + 1}. ${t(`exercise.${e.id}.title`)}`),
+                    h("h3", { "aria-level": "2" }, `${i + 1}. ${t(`exercise.${e.id}.title`)}`),
                     h("p", {}, t(`exercise.${e.id}.goal`)),
                     h("ol", {}, ...Array.from({ length: e.steps }, (_, n) => h("li", {}, t(`exercise.${e.id}.step${n + 1}`)))),
                     h("p", {}, h("b", {}, `${t("exercises.question")} : `), t(`exercise.${e.id}.question`)),

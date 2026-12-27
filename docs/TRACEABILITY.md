@@ -24,6 +24,10 @@
 | N-20 | Annuler une suppression (US-65) | ✅ Livrée (2.2.0) | `src/core/favorites-undo.js`, `src/ui/undo-bar.js`, `src/app.js` | `evolutions.test.js` › annuler une suppression (US-65) | `undo-bar`, `undo-message`, `undo-button` |
 | N-21 | Comparer l'évolution financière (US-67) | ✅ Livrée (2.2.0) | `src/core/finance-series.js`, `src/ui/finance-evolution.js`, `src/ui/line-chart.js` | `evolutions.test.js` › évolution financière (US-67) | `finance-evolution`, `evolution-show`, `evolution-index`, `evolution-empty`, `evolution-single-year`, `evolution-error`, `evolution-retry`, `finance-chart-<grandeur>`, `finance-table-<grandeur>`, `finance-readout-<grandeur>` |
 | N-22 | Ajouter plusieurs résultats aux favoris (US-68) | ✅ Livrée (2.2.0) | `src/ui/views/search.js`, `src/ui/render.js`, `src/app.js` | `evolutions.test.js` › sélection de plusieurs résultats (US-68) | `selection-bar`, `select-all`, `select-<siren>`, `selection-count`, `selection-add`, `selection-clear` |
+| N-23 | Utiliser l'application au clavier (US-72) | ✅ Livrée (2.3.0) | `src/ui/focus-keeper.js`, `src/core/shortcuts.js`, `src/app.js` | `accessibility.test.js` | — |
+| N-24 | Comprendre l'application avec un lecteur d'écran (US-73) | ✅ Livrée (2.3.0) | `index.html`, `src/ui/views/*.js`, `src/ui/autocomplete.js` | `accessibility.test.js` | — |
+| N-25 | Lire les textes avec un contraste suffisant (US-74) | ✅ Livrée (2.3.0) | `styles.css` | `accessibility.test.js` | — |
+| N-26 | Consulter la déclaration d'accessibilité (US-76) | ✅ Livrée (2.3.0) | `index.html`, `src/ui/report-dialog.js` | `accessibility.test.js` | `footer-accessibility`, `accessibility-statement`, `accessibility-status`, `accessibility-checks`, `accessibility-limits`, `accessibility-report` |
 
 Autres `data-testid` transverses ajoutés : `search-state`, `error-retry`, `menu-toggle`, `history-item`, `saved-search-item`, `save-search-dialog`, `save-search-name`, `save-search-confirm`, `nearby-*`.
 Total : 8 `data-testid` en v1.1.1 → plus de 110 en v2.0.0, **sans en supprimer ni en renommer aucun**.

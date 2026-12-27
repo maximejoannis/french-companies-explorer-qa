@@ -57,7 +57,8 @@ const VIEW_TITLES = /** @type {Record<string, string>} */ ({
     nearby: "nav.nearby",
     about: "nav.about",
     privacy: "nav.privacy",
-    exercises: "nav.exercises"
+    exercises: "nav.exercises",
+    accessibility: "nav.accessibility"
 });
 
 /**
@@ -242,6 +243,7 @@ export function init(options) {
      * @param {Record<string, { note: string, tags: string[] }>} meta
      */
     function offerUndo(removed, meta) {
+        ctx.announce(translate(store.get().prefs.shortcuts ? "undo.hintKey" : "undo.hint"));
         ctx.undo.show(translate("undo.removed", { count: removed.length }), () => {
             const { favorites, favoriteMeta, restored } = restoreFavorites(store.get(), removed, meta, LIMITS.favoritesMax);
             store.set({ favorites, favoriteMeta });
@@ -394,6 +396,7 @@ export function init(options) {
         if (currentView === "favorites") favorites.render();
         if (currentView === "compare") compare.render();
         if (currentView === "history") history.render();
+        if (currentView === "nearby") nearby.render();
         if (currentView === "privacy") privacy.render();
         if (currentView === "exercises") exercises.render();
     }
@@ -424,14 +427,17 @@ export function init(options) {
         if (!navOptions.initial) {
             win.scrollTo?.({ top: 0, behavior: store.get().prefs.motion === "reduced" ? "auto" : "smooth" });
             // Anomalie #20 : pas de déplacement de focus au premier chargement.
-            const heading = /** @type {HTMLElement|null} */ (doc.querySelector(`#${view}View h1, #${view}View h2`));
-            if (heading && !navOptions.fromPopState) {
-                heading.tabIndex = -1;
-                heading.focus({ preventScroll: true });
-            }
+            if (!navOptions.fromPopState) focusView();
             ctx.announce(translate("nav.announce", { view: translate(VIEW_TITLES[view]) }));
         }
         initialRoute = false;
+    }
+
+    /** Place le focus sur le titre de la vue, ou sur la vue tant que son titre n'est pas chargé. */
+    function focusView() {
+        const target = /** @type {HTMLElement} */ (doc.querySelector(`#${currentView}View h1, #${currentView}View h2`) || $(`#${currentView}View`));
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
     }
 
     /** @param {string} view */
@@ -469,6 +475,10 @@ export function init(options) {
     let pendingGo = false;
     doc.addEventListener("keydown", event => {
         if (doc.querySelector("dialog[open]")) return;
+        if (event.key === "Escape" && $("#mainNav").classList.contains("open")) {
+            closeMenu();
+            return $("#menuToggle").focus();
+        }
         const result = resolveShortcut(event, { enabled: store.get().prefs.shortcuts, inField: isEditable(event.target), pendingGo });
         pendingGo = result.pendingGo;
         if (!result.action) return;
@@ -477,8 +487,24 @@ export function init(options) {
             if (currentView !== "search") navigate("search");
             search.focusInput();
         } else if (result.action.action === "help") /** @type {HTMLDialogElement} */ ($("#shortcutsDialog")).showModal();
+        else if (result.action.action === "undo") ctx.undo.run();
         else if (result.action.view) navigate(result.action.view);
     });
+
+    // Filet de sécurité (US-72) : si l'élément activé disparaît ou se désactive, le focus revient au titre de la vue.
+    doc.addEventListener(
+        "click",
+        event => {
+            const source = doc.activeElement;
+            if (event.detail !== 0 || !source || source === doc.body || !source.contains(/** @type {Node} */ (event.target))) return;
+            timers.setTimeout(() => {
+                const now = doc.activeElement;
+                const lost = !now || now === doc.body || Boolean(now.closest(".hidden")) || /** @type {any} */ (now).disabled;
+                if (lost && !doc.querySelector("dialog[open]")) focusView();
+            }, 0);
+        },
+        true
+    );
 
     // Bannière hors ligne.
     function renderOnline() {

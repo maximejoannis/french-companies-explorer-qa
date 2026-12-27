@@ -667,7 +667,13 @@ export function createSearchView(ctx) {
             submit({ recordHistory: true });
         },
         onInput: renderHint,
-        messages: () => ({ loading: ctx.t("autocomplete.loading"), empty: ctx.t("autocomplete.empty"), error: ctx.t("autocomplete.error") })
+        messages: () => ({
+            loading: ctx.t("autocomplete.loading"),
+            empty: ctx.t("autocomplete.empty"),
+            error: ctx.t("autocomplete.error"),
+            count: n => ctx.t("autocomplete.count", { count: n })
+        }),
+        announce: ctx.announce
     });
     const cityInput = /** @type {HTMLInputElement} */ ($("#cityFilter"));
     const cityAutocomplete = createAutocomplete({
@@ -689,7 +695,13 @@ export function createSearchView(ctx) {
         onInput: () => {
             field("#cityCodeFilter").value = "";
         },
-        messages: () => ({ loading: ctx.t("autocomplete.loading"), empty: ctx.t("autocomplete.noCity"), error: ctx.t("autocomplete.error") })
+        messages: () => ({
+            loading: ctx.t("autocomplete.loading"),
+            empty: ctx.t("autocomplete.noCity"),
+            error: ctx.t("autocomplete.error"),
+            count: n => ctx.t("autocomplete.count", { count: n })
+        }),
+        announce: ctx.announce
     });
 
     // --- Écouteurs ---

@@ -2,8 +2,8 @@
 
 | Élément | Valeur |
 |---|---|
-| Version de l'application | 2.2.0 |
-| Base analysée | Commit `0cf89bb` et évolutions 2.2.0 |
+| Version de l'application | 2.3.0 |
+| Base analysée | Commit `78b8ec8` et évolutions 2.3.0 |
 | Date | 27/12/2026 |
 | Statut | Brouillon à valider |
 
@@ -40,7 +40,7 @@ Gravité, évaluée pour un terrain d'entraînement : **majeure** (résultat fau
 | EC-12 | Tri par distance dans l'URL | Six tris proposés | `sort=distance` est accepté dans l'URL. La liste de tri apparaît alors vide | Exécution. `SORT_MODES` dans `src/config.js` | Faible | À vérifier par des tests QA |
 | EC-13 | Messages jamais affichés | Présents dans les dictionnaires | `validation.queryTooLong` et `nearby.needPoint` sont masqués par des contrôles antérieurs | `run` dans `src/ui/views/search.js`, `show` dans `src/ui/views/nearby.js` | Faible | À vérifier par des tests QA |
 | EC-14 | Dependabot | `CHANGELOG.md`, version 2.0.0 : Dependabot cité dans l'outillage | Désactivé volontairement | Commit `b55a676` | Faible | À vérifier par des tests QA |
-| EC-15 | Documents en retard | `docs/TRACEABILITY.md` titré v2.0.0. `docs/coverage-summary.txt` : 97,93 % des lignes | Version 2.2.0. `README.md` et mesure actuelle : 98,1 % | Lecture et exécution | Faible | À vérifier par des tests QA |
+| EC-15 | Documents en retard | `docs/TRACEABILITY.md` titré v2.0.0. `docs/coverage-summary.txt` : 97,93 % des lignes | Version 2.3.0. `README.md` et mesure actuelle : 98,2 % | Lecture et exécution | Faible | À vérifier par des tests QA |
 | EC-16 | Label « Service public » | Label affiché sur la fiche | L'OpenAPI déclare `est_service_public` obsolète, remplacé par `est_administration` | OpenAPI officielle. `LABELS` dans `src/config.js` | Faible | À vérifier par des tests QA |
 
 ### Pistes de tests
@@ -86,7 +86,7 @@ EC-11 et EC-13 à EC-16 sont des points de documentation ou de texte : ils se v�
 | EC-01, EC-02, EC-09 | Corrigés en 2.1.2 (décision du responsable du projet) |
 | Les 13 autres écarts | Conservés, à vérifier plus tard par des tests QA (décision du responsable du projet) |
 
-Aucune question ne bloque l'utilisation des spécifications. Points observés, sans décision attendue : suppressions sans confirmation (RG-RES-20), treizième recherche sauvegardée (RG-HIST-05), lien de comparaison (RG-COMP-03, RG-COMP-04), niveau d'accessibilité et navigateurs pris en charge non définis.
+Aucune question ne bloque l'utilisation des spécifications. Points observés, sans décision attendue : suppressions sans confirmation (RG-RES-20), treizième recherche sauvegardée (RG-HIST-05), lien de comparaison (RG-COMP-03, RG-COMP-04), navigateurs pris en charge non définis. Le niveau d'accessibilité visé est WCAG 2.2 AA (EF-A11Y-04).
 
 ## 5. Points non vérifiés
 
@@ -140,13 +140,17 @@ Les tests cités sont ceux du dépôt. « Aucun » signale une exigence sans tes
 | EF-COMP-02 | RG-COMP-05, RG-COMP-06, RG-COMP-07, RG-COMP-08 | CA-COMP-04, CA-COMP-05 | `src/core/finance-series.js`, `src/ui/finance-evolution.js` | `tests/integration/evolutions.test.js` : évolution financière (US-67)<br>`tests/unit/evolutions.test.js` : séries financières | `finance-evolution`, `evolution-show`, `evolution-index`, `evolution-empty`, `evolution-single-year`, `evolution-error`, `evolution-retry`, `finance-chart-<grandeur>`, `finance-table-<grandeur>`, `finance-readout-<grandeur>` |
 | EF-QA-02 | RG-QA-05, RG-QA-06, RG-QA-07 | CA-QA-04 | `src/core/exercises.js`, `src/ui/views/exercises.js` | `tests/integration/evolutions.test.js` : exercices QA (US-63)<br>`tests/unit/evolutions.test.js` : exercices QA | `nav-exercises`, `exercises-status`, `exercises-list`, `exercise-<id>`, `exercise-start`, `exercise-hint`, `exercise-done` |
 | EF-APROP-02 | RG-APROP-03, RG-APROP-04, RG-APROP-05 | CA-APROP-03 | `src/core/bug-report.js`, `src/ui/report-dialog.js` | `tests/integration/evolutions.test.js` : ticket d'anomalie (US-64)<br>`tests/unit/evolutions.test.js` : ticket d'anomalie | `report-open`, `report-dialog`, `report-title`, `report-severity`, `report-steps`, `report-expected`, `report-actual`, `report-preview`, `report-copy`, `report-github`, `report-close` |
+| EF-A11Y-01 | RG-A11Y-01, RG-A11Y-02, RG-A11Y-03, RG-A11Y-04, RG-A11Y-05 | CA-A11Y-01, CA-A11Y-02 | `styles.css`, `src/ui/focus-keeper.js`, `src/app.js`, `src/core/shortcuts.js`, `src/ui/autocomplete.js` | `tests/integration/accessibility.test.js` : clavier (US-72)<br>`tests/unit/accessibility.test.js` : focus conservé, raccourci d'annulation | `undo-bar`, `menu-toggle`, `favorite-toggle` |
+| EF-A11Y-02 | RG-A11Y-06, RG-A11Y-07, RG-A11Y-08, RG-A11Y-09, RG-A11Y-10 | CA-A11Y-03, CA-A11Y-04 | `index.html`, `src/ui/views/detail.js`, `src/app.js`, `src/ui/autocomplete.js`, `src/ui/line-chart.js`, `src/ui/views/nearby.js` | `tests/integration/accessibility.test.js` : lecteur d'écran (US-73) | `detail-directors`, `raw-response`, `finance-evolution`, `results-table`, `nearby-grid` |
+| EF-A11Y-03 | RG-A11Y-11, RG-A11Y-12, RG-A11Y-13 | CA-A11Y-05 | `styles.css` | `tests/unit/accessibility.test.js` : contraste des couleurs de texte | `pref-theme`, `pref-contrast` |
+| EF-A11Y-04 | RG-A11Y-14, RG-A11Y-15, RG-A11Y-16 | CA-A11Y-06 | `index.html`, `src/ui/report-dialog.js` | `tests/integration/accessibility.test.js` : déclaration d'accessibilité (US-76) | `footer-accessibility`, `accessibility-statement`, `accessibility-status`, `accessibility-checks`, `accessibility-limits`, `accessibility-report` |
 | Règles transverses | RG-RES-16, RG-RES-17, RG-RES-18, RG-RES-19, RG-RES-20, RG-RES-21, RG-RES-22, RG-RES-23, RG-RES-24, RG-RES-25, RG-RES-26, RG-RES-27 | CA-RECH-09, CA-RES-03, CA-FAV-03, CA-QA-02 | `src/services/http.js`, `src/ui/toast.js`, `src/ui/router.js`, `src/app.js` | `tests/integration/search.test.js` : erreurs réseau<br>`tests/integration/shell.test.js` : navigation | `error-retry`, `search-state`, `menu-toggle` |
 
 **Exigences techniques**, regroupées par domaine
 
 | Exigences | Règles liées | Critères d'acceptation | Fichiers source | Tests existants |
 |---|---|---|---|---|
-| ET-ARCHI-01 à ET-ARCHI-21 | RG-PWA-03, RG-RES-21 | CA-PWA-01, CA-PWA-02, CA-RES-09 | `package.json`, `index.html`, `README.md`, `src/core/`, `eslint.config.js`, `src/app.js`, `src/ui/router.js`, `src/core/url-state.js`, `sw.js`, `src/core/cache-strategy.js`, `version.json`, `src/pwa.js`, `src/ui/autocomplete.js`, `src/ui/render.js`, `src/core/i18n.js` | `tests/integration/shell.test.js` : navigation, préférences<br>`tests/unit/i18n-parity.test.js` : dictionnaires<br>`tests/unit/infra.test.js` : i18n, cache strategy<br>`tests/unit/url-state.test.js` : paramsToState |
+| ET-ARCHI-01 à ET-ARCHI-24 | RG-PWA-03, RG-RES-21 | CA-PWA-01, CA-PWA-02, CA-RES-09 | `package.json`, `index.html`, `README.md`, `src/core/`, `eslint.config.js`, `src/app.js`, `src/ui/router.js`, `src/core/url-state.js`, `sw.js`, `src/core/cache-strategy.js`, `version.json`, `src/pwa.js`, `src/ui/autocomplete.js`, `src/ui/render.js`, `src/core/i18n.js` | `tests/integration/shell.test.js` : navigation, préférences<br>`tests/unit/i18n-parity.test.js` : dictionnaires<br>`tests/unit/infra.test.js` : i18n, cache strategy<br>`tests/unit/url-state.test.js` : paramsToState |
 | ET-API-01 à ET-API-14 | RG-FICHE-01, RG-FICHE-03, RG-RES-18 | CA-FICHE-02, CA-QA-02 | `src/core/company.js`, `src/services/http.js`, `src/core/rate-limiter.js`, `src/ui/views/search.js` | `tests/unit/http.test.js` : getJson, helpers<br>`tests/unit/services.test.js` : companies api, geo api<br>`tests/unit/company.test.js` : TVA, labels, statut<br>`tests/unit/infra.test.js` : rate limiter |
 | ET-DATA-01 à ET-DATA-08 | RG-RGPD-05, RG-FAV-12, RG-HIST-03 | CA-FAV-03, CA-FAV-08, CA-HIST-04 | `src/core/schema.js`, `src/services/storage.js`, `src/app.js`, `src/state/store.js`, `src/core/export.js`, `src/core/favorites-io.js` | `tests/unit/schema.test.js` : schema, migration v1 → v2<br>`tests/unit/services.test.js` : storage<br>`tests/unit/csv-export.test.js` : export |
 | ET-SEC-01 à ET-SEC-06 | RG-EXP-04 | CA-EXP-01 | `src/ui/dom.js`, `src/core/csv.js`, `src/core/schema.js`, `src/ui/render.js`, `.github/workflows/ci.yml` | `tests/integration/search.test.js` : sécurité<br>`tests/integration/shell.test.js` : sélecteurs v1.1.1 conservés |
@@ -163,6 +167,8 @@ Les tests cités sont ceux du dépôt. « Aucun » signale une exigence sans tes
 | RG-HIST-04 | Effacement de l'historique sans toucher aux recherches sauvegardées |
 | RG-RES-09, RG-PREF-03 | Comportements d'EC-04 et EC-06 |
 | RG-FICHE-15, RG-FICHE-16 | Réponse de l'API hors ligne et à l'impression |
+| RG-A11Y-10 | Parcours avec NVDA, JAWS ou VoiceOver |
+| RG-A11Y-13 | Boutons actifs en thème sombre |
 | ET-API-02 | Contrat avec l'API réelle |
 
 ## 7. Suites possibles

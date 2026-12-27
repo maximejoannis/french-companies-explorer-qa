@@ -12,7 +12,8 @@ import { isAbortError } from "../services/http.js";
  *   renderOption: (item: T) => (string|Node)[],
  *   onSelect: (item: T) => void,
  *   onInput?: () => void,
- *   messages: () => { loading: string, empty: string, error: string },
+ *   messages: () => { loading: string, empty: string, error: string, count: (n: number) => string },
+ *   announce: (message: string) => void,
  *   h: import("./dom.js").Dom["h"]
  * }} options
  */
@@ -35,11 +36,12 @@ export function createAutocomplete(options) {
         items = [];
     }
 
-    /** @param {string|Node} content */
+    /** Une liste de suggestions ne peut contenir que des options : le message est affiché ici et annoncé ailleurs. @param {string} content */
     function showStatus(content) {
-        list.replaceChildren(h("div", { class: "muted", role: "status" }, content));
+        list.replaceChildren(h("div", { class: "muted", role: "presentation" }, content));
         list.classList.remove("hidden");
         input.setAttribute("aria-expanded", "true");
+        options.announce(content);
     }
 
     function options$() {
@@ -94,6 +96,7 @@ export function createAutocomplete(options) {
             );
             list.classList.remove("hidden");
             input.setAttribute("aria-expanded", "true");
+            options.announce(msg.count(items.length));
         } catch (error) {
             if (!isAbortError(error) && mine === controller) showStatus(msg.error);
         }
@@ -117,6 +120,7 @@ export function createAutocomplete(options) {
             if (!list.classList.contains("hidden")) event.preventDefault();
             return close();
         }
+        if (event.key === "Tab") return close();
         if (list.classList.contains("hidden")) return;
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
